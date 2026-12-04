@@ -834,6 +834,10 @@
           <p class="text-[11px] text-slate-400">Quản lý đơn giá Nội Thất, Nhôm Kính, Hạng mục mẫu, Gói Combo, Trang in A4 & Lịch sử (Tự động đồng bộ đa thiết bị)</p>
         </div>
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="saveAndBroadcastAllAdvancedSettings()" title="Lưu mọi thay đổi và đồng bộ ngay cho tất cả người dùng" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow transition">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span>Lưu & Đồng bộ tất cả</span>
+          </button>
           <button type="button" onclick="lockAndCloseAdvancedSettings()" title="Khóa & Đóng cài đặt nâng cao" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-[11px] font-bold flex items-center gap-1 border border-slate-700">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span>Khóa lại</span>
@@ -1287,6 +1291,23 @@ function doPost(e) {
           </div>
         </div>
       </div>
+
+      <!-- THANH CHÂN MODAL CÀI ĐẶT NÂNG CAO: NÚT LƯU & ĐỒNG BỘ CHO TẤT CẢ NGƯỜI DÙNG -->
+      <div class="px-4 sm:px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+        <div class="text-[11px] text-slate-600 flex items-center gap-1.5">
+          <i data-lucide="radio" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span>Sau khi sửa vật liệu, đơn giá, mẫu in hoặc thông tin xưởng, bấm <b>Lưu & Đồng bộ</b> để đẩy cập nhật tới mọi thiết bị đang mở app.</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 shrink-0">
+          <button type="button" onclick="closeModal('modal-advanced-settings')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
+            Đóng
+          </button>
+          <button type="button" onclick="saveAndBroadcastAllAdvancedSettings()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Lưu & Đồng bộ cho tất cả</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1331,9 +1352,10 @@ function doPost(e) {
     // =========================================================================
     // 1. DỮ LIỆU MẶC ĐỊNH CỦA XƯỞNG NỘI THẤT & NHÔM KÍNH A5+A
     // =========================================================================
-    const QUOTE_STORAGE_KEY = 'A5A_QUICK_QUOTE_HOANCHINH_V2';
+    const QUOTE_STORAGE_KEY = 'A5A_QUICK_QUOTE_BANCHUAN_V3';
     const DEVICE_NAME_STORAGE_KEY = 'A5A_CURRENT_DEVICE_NAME_V1';
     const SESSION_QUOTER_STORAGE_KEY = 'A5A_ACTIVE_QUOTER_NAME_V1';
+    const DEFAULT_GOOGLE_ONE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxT4g-Cqa4Bs2Bld5hVVKAvtIqrHjennGoT2NUinzWukF79dIq7YSKr7eyW8UTfaqoylQ/exec';
 
     const DEFAULT_WORKSHOP_CONFIG = {
       companyName: 'CÔNG TY TNHH TƯ VẤN THIẾT KẾ A5+A',
@@ -1342,7 +1364,7 @@ function doPost(e) {
       phone: '0968.23.24.24 | 0865.733.993 | 0867.58.58.28',
       defaultQuoter: 'KTS. Nguyễn Duy Sang',
       settingsPassword: 'a5a2025',
-      googleOneWebhookUrl: '',
+      googleOneWebhookUrl: DEFAULT_GOOGLE_ONE_WEBHOOK_URL,
       printTitle: 'BẢNG BÁO GIÁ THI CÔNG NỘI THẤT & NHÔM KÍNH',
       printSubtitle: 'Kính gửi Quý khách hàng bảng dự toán chi tiết hạng mục thi công theo khối lượng thực tế',
       printTermsHeading: 'Ghi chú & Điều khoản báo giá:',
@@ -1864,7 +1886,7 @@ function doPost(e) {
         window.workshopConfig = {
           ...DEFAULT_WORKSHOP_CONFIG,
           ...remoteSettings.workshopConfig,
-          googleOneWebhookUrl: remoteSettings.workshopConfig.googleOneWebhookUrl || currentWebhook || ''
+          googleOneWebhookUrl: remoteSettings.workshopConfig.googleOneWebhookUrl || currentWebhook || DEFAULT_GOOGLE_ONE_WEBHOOK_URL
         };
       }
       if (Array.isArray(remoteSettings.carcassMaterials) && remoteSettings.carcassMaterials.length) {
@@ -1903,7 +1925,19 @@ function doPost(e) {
         renderCatalogPickerList();
       }
 
-      saveAllState();
+      try {
+        localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify({
+          settingsLastUpdatedAt: window.settingsLastUpdatedAt,
+          workshopConfig: window.workshopConfig,
+          carcassMaterials: window.carcassMaterials,
+          doorMaterials: window.doorMaterials,
+          accessoryMaterials: window.accessoryMaterials,
+          comboTemplates: window.comboTemplates,
+          catalogItems: window.catalogItems,
+          quoteHistory: window.quoteHistory,
+          quoteState: window.quoteState
+        }));
+      } catch (e) {}
       safeCreateIcons();
       if (notifyDevice) {
         showToast(`Đã đồng bộ cập nhật bảng giá mới từ "${notifyDevice}"!`);
@@ -1944,19 +1978,16 @@ function doPost(e) {
     }
 
     function saveGoogleOneWebhookUrl() {
-      const url = (document.getElementById('set-google-webhook-url')?.value || '').trim();
+      const url = (document.getElementById('set-google-webhook-url')?.value || '').trim() || DEFAULT_GOOGLE_ONE_WEBHOOK_URL;
       window.workshopConfig.googleOneWebhookUrl = url;
+      const inputEl = document.getElementById('set-google-webhook-url');
+      if (inputEl) inputEl.value = url;
       saveAllState();
-      if (url) {
-        syncHistoryWithGoogleOne(true);
-      } else {
-        updateCloudSyncBadge('local', 'Lưu nội bộ');
-        showToast('Đã ngắt kết nối Google One');
-      }
+      syncHistoryWithGoogleOne(true);
     }
 
     async function pushRecordToGoogleOne(action, payloadObj) {
-      const webhookUrl = (window.workshopConfig.googleOneWebhookUrl || '').trim();
+      const webhookUrl = (window.workshopConfig.googleOneWebhookUrl || DEFAULT_GOOGLE_ONE_WEBHOOK_URL).trim();
       if (!webhookUrl) return;
       try {
         updateCloudSyncBadge('syncing', 'Đang lưu Google One...');
@@ -1974,13 +2005,8 @@ function doPost(e) {
     }
 
     async function syncHistoryWithGoogleOne(showNotify = false) {
-      const webhookUrl = (window.workshopConfig.googleOneWebhookUrl || '').trim();
-      if (!webhookUrl) {
-        if (showNotify) {
-          showToast('Bạn chưa dán URL Google Apps Script trong Tab 7!', 'error');
-        }
-        return;
-      }
+      const webhookUrl = (window.workshopConfig.googleOneWebhookUrl || DEFAULT_GOOGLE_ONE_WEBHOOK_URL).trim();
+      if (!webhookUrl) return;
       try {
         updateCloudSyncBadge('syncing', 'Đang đồng bộ Google One...');
         const res = await fetch(webhookUrl, { method: 'GET' });
@@ -1992,7 +2018,19 @@ function doPost(e) {
         }
         if (Array.isArray(remoteList)) {
           window.quoteHistory = mergeHistoryLists(window.quoteHistory, remoteList);
-          saveAllState();
+          try {
+            localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify({
+              settingsLastUpdatedAt: window.settingsLastUpdatedAt,
+              workshopConfig: window.workshopConfig,
+              carcassMaterials: window.carcassMaterials,
+              doorMaterials: window.doorMaterials,
+              accessoryMaterials: window.accessoryMaterials,
+              comboTemplates: window.comboTemplates,
+              catalogItems: window.catalogItems,
+              quoteHistory: window.quoteHistory,
+              quoteState: window.quoteState
+            }));
+          } catch (e) {}
           updateHistoryCountIndicators();
           if (!document.getElementById('spanel-history')?.classList.contains('hidden')) {
             renderQuoteHistoryList();
@@ -2006,7 +2044,7 @@ function doPost(e) {
         console.error('Lỗi tải dữ liệu từ Google One:', err);
         updateCloudSyncBadge('local', 'Lưu nội bộ');
         if (showNotify) {
-          showToast('Không thể kết nối Google One — kiểm tra lại URL Web App!', 'error');
+          showToast('Không thể kết nối Google One — kiểm tra lại quyền truy cập Web App!', 'error');
         }
       }
     }
@@ -2355,7 +2393,13 @@ function doPost(e) {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.settingsLastUpdatedAt) window.settingsLastUpdatedAt = parsed.settingsLastUpdatedAt;
-          if (parsed.workshopConfig) window.workshopConfig = { ...DEFAULT_WORKSHOP_CONFIG, ...parsed.workshopConfig };
+          if (parsed.workshopConfig) {
+            window.workshopConfig = {
+              ...DEFAULT_WORKSHOP_CONFIG,
+              ...parsed.workshopConfig,
+              googleOneWebhookUrl: (parsed.workshopConfig.googleOneWebhookUrl || '').trim() || DEFAULT_GOOGLE_ONE_WEBHOOK_URL
+            };
+          }
           if (Array.isArray(parsed.carcassMaterials) && parsed.carcassMaterials.length) window.carcassMaterials = parsed.carcassMaterials;
           if (Array.isArray(parsed.doorMaterials) && parsed.doorMaterials.length) window.doorMaterials = parsed.doorMaterials;
           if (Array.isArray(parsed.accessoryMaterials) && parsed.accessoryMaterials.length) window.accessoryMaterials = parsed.accessoryMaterials;
@@ -3929,12 +3973,15 @@ function doPost(e) {
     }
 
     function switchSettingsTab(tab) {
-      const tabs = ['materials', 'aluminum', 'catalog', 'combos', 'print-tpl', 'history', 'backup'];
-      tabs.forEach(t => {
+      const validTab = ['materials', 'aluminum', 'catalog', 'combos', 'print-tpl', 'history', 'backup'].includes(tab)
+        ? tab
+        : 'materials';
+
+      ['materials', 'aluminum', 'catalog', 'combos', 'print-tpl', 'history', 'backup'].forEach(t => {
         const btn = document.getElementById('stab-' + t);
         const panel = document.getElementById('spanel-' + t);
         if (btn && panel) {
-          if (t === tab) {
+          if (t === validTab) {
             btn.className = 'px-2 py-2 rounded-xl text-[11px] font-extrabold bg-slate-900 text-amber-400 text-center shadow-2xs transition';
             panel.classList.remove('hidden');
             panel.scrollTop = 0;
@@ -3945,42 +3992,52 @@ function doPost(e) {
         }
       });
 
-      if (tab === 'materials') renderSettingsMaterialsList();
-      if (tab === 'aluminum') renderSettingsAluminumList();
-      if (tab === 'catalog') {
+      if (validTab === 'materials') renderSettingsMaterialsList();
+      if (validTab === 'aluminum') renderSettingsAluminumList();
+      if (validTab === 'catalog') {
         populateCatalogMaterialPresets();
         renderSettingsCatalogList();
       }
-      if (tab === 'combos') renderSettingsCombosList();
-      if (tab === 'history') renderQuoteHistoryList();
-      if (tab === 'print-tpl') {
-        document.getElementById('print-cfg-title').value = window.workshopConfig.printTitle || DEFAULT_WORKSHOP_CONFIG.printTitle;
-        document.getElementById('print-cfg-subtitle').value = window.workshopConfig.printSubtitle || DEFAULT_WORKSHOP_CONFIG.printSubtitle;
-        document.getElementById('print-cfg-terms-heading').value = window.workshopConfig.printTermsHeading || DEFAULT_WORKSHOP_CONFIG.printTermsHeading;
-        document.getElementById('print-cfg-terms-body').value = window.quoteState.terms || window.workshopConfig.defaultTerms || DEFAULT_WORKSHOP_CONFIG.defaultTerms;
-        document.getElementById('print-cfg-cust-sign-title').value = window.workshopConfig.printCustSignTitle || DEFAULT_WORKSHOP_CONFIG.printCustSignTitle;
-        document.getElementById('print-cfg-cust-sign-sub').value = window.workshopConfig.printCustSignSub || DEFAULT_WORKSHOP_CONFIG.printCustSignSub;
-        document.getElementById('print-cfg-shop-sign-title').value = window.workshopConfig.printShopSignTitle || `ĐẠI DIỆN ${window.workshopConfig.name}`;
-        document.getElementById('print-cfg-shop-sign-sub').value = window.workshopConfig.printShopSignSub || DEFAULT_WORKSHOP_CONFIG.printShopSignSub;
+      if (validTab === 'combos') renderSettingsCombosList();
+      if (validTab === 'history') renderQuoteHistoryList();
+      if (validTab === 'print-tpl') {
+        const cfg = window.workshopConfig || DEFAULT_WORKSHOP_CONFIG;
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val ?? '';
+        };
+        setVal('print-cfg-title', cfg.printTitle || DEFAULT_WORKSHOP_CONFIG.printTitle);
+        setVal('print-cfg-subtitle', cfg.printSubtitle ?? DEFAULT_WORKSHOP_CONFIG.printSubtitle);
+        setVal('print-cfg-terms-heading', cfg.printTermsHeading || DEFAULT_WORKSHOP_CONFIG.printTermsHeading);
+        setVal('print-cfg-terms-body', window.quoteState?.terms || cfg.defaultTerms || DEFAULT_WORKSHOP_CONFIG.defaultTerms);
+        setVal('print-cfg-cust-sign-title', cfg.printCustSignTitle || DEFAULT_WORKSHOP_CONFIG.printCustSignTitle);
+        setVal('print-cfg-cust-sign-sub', cfg.printCustSignSub ?? DEFAULT_WORKSHOP_CONFIG.printCustSignSub);
+        setVal('print-cfg-shop-sign-title', cfg.printShopSignTitle || ('ĐẠI DIỆN ' + (cfg.name || '')));
+        setVal('print-cfg-shop-sign-sub', cfg.printShopSignSub ?? DEFAULT_WORKSHOP_CONFIG.printShopSignSub);
       }
-      if (tab === 'backup') {
-        const gUrlEl = document.getElementById('set-google-webhook-url');
-        if (gUrlEl) gUrlEl.value = window.workshopConfig.googleOneWebhookUrl || '';
-        document.getElementById('set-company-name').value = window.workshopConfig.companyName || '';
-        document.getElementById('set-workshop-name').value = window.workshopConfig.name || '';
-        document.getElementById('set-workshop-phone').value = window.workshopConfig.phone || '';
-        document.getElementById('set-workshop-address').value = window.workshopConfig.address || '';
-        document.getElementById('set-default-quoter').value = window.workshopConfig.defaultQuoter || '';
-        document.getElementById('set-settings-password').value = window.workshopConfig.settingsPassword || DEFAULT_WORKSHOP_CONFIG.settingsPassword;
+      if (validTab === 'backup') {
+        const cfg = window.workshopConfig || DEFAULT_WORKSHOP_CONFIG;
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val ?? '';
+        };
+        setVal('set-google-webhook-url', cfg.googleOneWebhookUrl || DEFAULT_GOOGLE_ONE_WEBHOOK_URL);
+        setVal('set-company-name', cfg.companyName || '');
+        setVal('set-workshop-name', cfg.name || '');
+        setVal('set-workshop-address', cfg.address || '');
+        setVal('set-workshop-phone', cfg.phone || '');
+        setVal('set-default-quoter', cfg.defaultQuoter || '');
+        setVal('set-settings-password', cfg.settingsPassword || DEFAULT_WORKSHOP_CONFIG.settingsPassword);
       }
+
       safeCreateIcons();
     }
 
     function renderSettingsMaterialsList() {
       const cList = document.getElementById('settings-carcass-list');
       const dList = document.getElementById('settings-door-list');
-      const intCarcass = window.carcassMaterials.filter(m => (m.domain || 'interior') === 'interior');
-      const intDoors = window.doorMaterials.filter(m => (m.domain || 'interior') === 'interior');
+      const intCarcass = (window.carcassMaterials || []).filter(m => (m.domain || 'interior') === 'interior');
+      const intDoors = (window.doorMaterials || []).filter(m => (m.domain || 'interior') === 'interior');
 
       if (cList) {
         cList.innerHTML = intCarcass.map(m => {
@@ -4125,8 +4182,8 @@ function doPost(e) {
       const gList = document.getElementById('settings-alu-glass-list');
       const aList = document.getElementById('settings-alu-acc-list');
 
-      const aluProfiles = window.carcassMaterials.filter(m => m.domain === 'aluminum');
-      const aluGlasses = window.doorMaterials.filter(m => m.domain === 'aluminum');
+      const aluProfiles = (window.carcassMaterials || []).filter(m => m.domain === 'aluminum');
+      const aluGlasses = (window.doorMaterials || []).filter(m => m.domain === 'aluminum');
 
       if (pList) {
         pList.innerHTML = aluProfiles.map(m => {
@@ -4183,7 +4240,7 @@ function doPost(e) {
       }
 
       if (aList) {
-        aList.innerHTML = window.accessoryMaterials.map(m => {
+        aList.innerHTML = (window.accessoryMaterials || []).map(m => {
           const safeId = escapeJsStr(m.id);
           return `
             <div class="p-2.5 rounded-xl bg-white border border-sky-200 space-y-1.5">
@@ -4307,16 +4364,105 @@ function doPost(e) {
       const sFields = document.getElementById('cat-split-fields');
 
       if (catalogFormIsSplit) {
-        mBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 transition';
-        sBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 transition';
-        mFields.classList.add('hidden');
-        sFields.classList.remove('hidden');
+        if (mBtn) mBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 transition';
+        if (sBtn) sBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 transition';
+        mFields?.classList.add('hidden');
+        sFields?.classList.remove('hidden');
         populateCatalogMaterialPresets();
       } else {
-        mBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 transition';
-        sBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 transition';
-        mFields.classList.remove('hidden');
-        sFields.classList.add('hidden');
+        if (mBtn) mBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 transition';
+        if (sBtn) sBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 transition';
+        mFields?.classList.remove('hidden');
+        sFields?.classList.add('hidden');
+      }
+    }
+
+    function saveAndBroadcastAllAdvancedSettings() {
+      try {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+
+        const printTitleEl = document.getElementById('print-cfg-title');
+        if (printTitleEl && printTitleEl.value.trim()) {
+          window.workshopConfig.printTitle = printTitleEl.value.trim();
+        }
+        const printSubEl = document.getElementById('print-cfg-subtitle');
+        if (printSubEl) {
+          window.workshopConfig.printSubtitle = printSubEl.value.trim();
+        }
+        const printTermsHeadEl = document.getElementById('print-cfg-terms-heading');
+        if (printTermsHeadEl && printTermsHeadEl.value.trim()) {
+          window.workshopConfig.printTermsHeading = printTermsHeadEl.value.trim();
+        }
+        const printTermsBodyEl = document.getElementById('print-cfg-terms-body');
+        if (printTermsBodyEl && printTermsBodyEl.value.trim()) {
+          const newTermsBody = printTermsBodyEl.value.trim();
+          window.workshopConfig.defaultTerms = newTermsBody;
+          window.quoteState.terms = newTermsBody;
+        }
+        const printCustSignEl = document.getElementById('print-cfg-cust-sign-title');
+        if (printCustSignEl && printCustSignEl.value.trim()) {
+          window.workshopConfig.printCustSignTitle = printCustSignEl.value.trim();
+        }
+        const printCustSubEl = document.getElementById('print-cfg-cust-sign-sub');
+        if (printCustSubEl) {
+          window.workshopConfig.printCustSignSub = printCustSubEl.value.trim();
+        }
+        const printShopSignEl = document.getElementById('print-cfg-shop-sign-title');
+        if (printShopSignEl && printShopSignEl.value.trim()) {
+          window.workshopConfig.printShopSignTitle = printShopSignEl.value.trim();
+        }
+        const printShopSubEl = document.getElementById('print-cfg-shop-sign-sub');
+        if (printShopSubEl) {
+          window.workshopConfig.printShopSignSub = printShopSubEl.value.trim();
+        }
+
+        const setCompEl = document.getElementById('set-company-name');
+        if (setCompEl && setCompEl.value.trim()) {
+          window.workshopConfig.companyName = setCompEl.value.trim();
+        }
+        const setNameEl = document.getElementById('set-workshop-name');
+        if (setNameEl && setNameEl.value.trim()) {
+          window.workshopConfig.name = setNameEl.value.trim();
+        }
+        const setAddrEl = document.getElementById('set-workshop-address');
+        if (setAddrEl && setAddrEl.value.trim()) {
+          window.workshopConfig.address = setAddrEl.value.trim();
+        }
+        const setPhoneEl = document.getElementById('set-workshop-phone');
+        if (setPhoneEl && setPhoneEl.value.trim()) {
+          window.workshopConfig.phone = setPhoneEl.value.trim();
+        }
+        const setQuoterEl = document.getElementById('set-default-quoter');
+        if (setQuoterEl) {
+          window.workshopConfig.defaultQuoter = setQuoterEl.value.trim();
+        }
+        const setPassEl = document.getElementById('set-settings-password');
+        if (setPassEl && setPassEl.value.trim()) {
+          window.workshopConfig.settingsPassword = setPassEl.value.trim();
+        }
+        const setWebhookEl = document.getElementById('set-google-webhook-url');
+        if (setWebhookEl && setWebhookEl.value.trim()) {
+          window.workshopConfig.googleOneWebhookUrl = setWebhookEl.value.trim();
+        }
+
+        ensureProjectComboState();
+        ensureRoomsDomain();
+        renderWorkshopHeaderInfo();
+        syncAllRoomsFromActiveCombo(false, 'interior');
+        syncAllRoomsFromActiveCombo(false, 'aluminum');
+        renderProjectComboSection();
+        renderRoomTabs();
+        renderActiveRoomItems();
+        renderSummaryPanel();
+
+        broadcastSettingsSync(true);
+        safeCreateIcons();
+        showToast('Đã lưu & phát đồng bộ bảng giá, cấu hình tới tất cả người dùng!');
+      } catch (err) {
+        console.error('Lỗi lưu và đồng bộ cài đặt nâng cao:', err);
+        showToast('Có lỗi khi đồng bộ cài đặt!', 'error');
       }
     }
 
@@ -5455,6 +5601,8 @@ function doPost(e) {
     // =========================================================================
     // 11. KHỞI CHẠY AN TOÀN & ĐỒNG BỘ SỰ KIỆN TRÌNH DUYỆT / MÁY IN
     // =========================================================================
+    let googleOneAutoPollTimer = null;
+
     function runStartupInit() {
       try {
         loadAllState();
@@ -5463,9 +5611,13 @@ function doPost(e) {
         renderAll();
         syncLayoutForDevice();
         safeCreateIcons();
-        if (window.workshopConfig.googleOneWebhookUrl) {
-          syncHistoryWithGoogleOne(false);
-        }
+        syncHistoryWithGoogleOne(false);
+        clearInterval(googleOneAutoPollTimer);
+        googleOneAutoPollTimer = setInterval(() => {
+          if (!document.hidden) {
+            syncHistoryWithGoogleOne(false);
+          }
+        }, 45000);
         openQuoterEntryGate();
       } catch (err) {
         console.error('Lỗi khởi tạo ứng dụng:', err);
@@ -5571,22 +5723,6 @@ function doPost(e) {
     const updateCloudSyncBadge = window.updateCloudSyncBadge || function (status, label) {
       const text = document.getElementById('cloud-sync-text');
       if (text) text.textContent = label;
-    };
-
-    const saveAllState = window.saveAllState || function () {
-      try {
-        localStorage.setItem('A5A_QUICK_QUOTE_HOANCHINH_V2', JSON.stringify({
-          settingsLastUpdatedAt: window.settingsLastUpdatedAt,
-          workshopConfig: window.workshopConfig,
-          carcassMaterials: window.carcassMaterials,
-          doorMaterials: window.doorMaterials,
-          accessoryMaterials: window.accessoryMaterials,
-          comboTemplates: window.comboTemplates,
-          catalogItems: window.catalogItems,
-          quoteHistory: window.quoteHistory,
-          quoteState: window.quoteState
-        }));
-      } catch (e) {}
     };
 
     async function initSharedQuoteHistorySync() {
@@ -5713,7 +5849,7 @@ function doPost(e) {
 
             window.quoteHistory = mergeHistoryLists(window.quoteHistory, remoteRecords);
             try {
-              localStorage.setItem('A5A_QUICK_QUOTE_HOANCHINH_V2', JSON.stringify({
+              localStorage.setItem('A5A_QUICK_QUOTE_BANCHUAN_V3', JSON.stringify({
                 settingsLastUpdatedAt: window.settingsLastUpdatedAt,
                 workshopConfig: window.workshopConfig,
                 carcassMaterials: window.carcassMaterials,
