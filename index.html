@@ -188,7 +188,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="cloud-sync-badge" title="Trạng thái đồng bộ lịch sử báo giá nhiều người dùng" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-800 border border-slate-700 text-[10px] sm:text-xs font-bold text-emerald-400">
+        <span id="cloud-sync-badge" title="Trạng thái đồng bộ lịch sử báo giá & bảng giá nhiều người dùng" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-800 border border-slate-700 text-[10px] sm:text-xs font-bold text-emerald-400">
           <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="cloud-sync-text" class="hidden sm:inline">Đồng bộ trực tuyến</span>
         </span>
@@ -279,6 +279,17 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Địa chỉ công trình</label>
               <input type="text" id="cust-address" oninput="updateCustomerField('address', this.value)" placeholder="Đồng Hới, Quảng Trị..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2 md:col-span-3 pt-1">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <i data-lucide="laptop-minimal" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                  <span class="text-[11px] font-bold text-slate-700 shrink-0">Tên thiết bị xuất báo giá:</span>
+                  <input type="text" id="current-device-name-input" oninput="updateCurrentDeviceName(this.value)" placeholder="VD: Máy tính Xưởng A5+A, iPhone KTS Sang..." class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-extrabold text-slate-900 bg-white outline-none focus:ring-2 focus:ring-slate-900" />
+                </div>
+                <span class="text-[10.5px] text-slate-500 shrink-0">Tự động gắn vào lịch sử khi lưu/xuất báo giá</span>
+              </div>
             </div>
           </div>
         </section>
@@ -536,6 +547,38 @@
     </div>
   </nav>
 
+  <!-- ==================== MODAL NHẬP TÊN NGƯỜI BÁO GIÁ TRƯỚC KHI VÀO ỨNG DỤNG ==================== -->
+  <div id="modal-quoter-gate" class="no-print fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-5 bg-slate-900 text-white space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase">Xưởng A5+A</span>
+          <h3 class="font-extrabold text-sm sm:text-base uppercase tracking-wide">Xác nhận Người Báo Giá</h3>
+        </div>
+        <p class="text-xs text-slate-300">Nhập tên người lập báo giá để hệ thống tự động đồng bộ & sao lưu lịch sử theo thiết bị.</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-slate-700 mb-1.5">Họ tên Người báo giá *</label>
+          <input type="text" id="gate-quoter-input" onkeydown="if(event.key==='Enter') confirmQuoterEntryGate()" placeholder="VD: KTS. Nguyễn Duy Sang / NVKD Lan..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold text-slate-900 focus:border-slate-900 outline-none" />
+          <p id="gate-quoter-error" class="hidden text-[11px] font-bold text-rose-600 mt-1.5">Vui lòng nhập tên người báo giá trước khi vào ứng dụng!</p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">Tên thiết bị đang sử dụng</label>
+          <input type="text" id="gate-device-input" onkeydown="if(event.key==='Enter') confirmQuoterEntryGate()" placeholder="VD: Máy tính Xưởng A5+A, iPhone..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 focus:bg-white outline-none" />
+          <p class="text-[10.5px] text-slate-500 mt-1">Tự động nhận diện thiết bị & lưu kèm thời gian vào Lịch sử báo giá.</p>
+        </div>
+
+        <button type="button" onclick="confirmQuoterEntryGate()" class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+          <span>Vào ứng dụng Báo Giá</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL THÊM / SỬA CHI TIẾT HẠNG MỤC ==================== -->
   <div id="modal-item-editor" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
@@ -788,7 +831,7 @@
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-extrabold text-sm sm:text-base uppercase">Cài đặt nâng cao — Quản trị Bảng giá & Dữ liệu</h3>
-          <p class="text-[11px] text-slate-400">Quản lý đơn giá Nội Thất, Nhôm Kính, Hạng mục mẫu, Gói Combo, Trang in A4 & Lịch sử</p>
+          <p class="text-[11px] text-slate-400">Quản lý đơn giá Nội Thất, Nhôm Kính, Hạng mục mẫu, Gói Combo, Trang in A4 & Lịch sử (Tự động đồng bộ đa thiết bị)</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="lockAndCloseAdvancedSettings()" title="Khóa & Đóng cài đặt nâng cao" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-[11px] font-bold flex items-center gap-1 border border-slate-700">
@@ -1086,9 +1129,13 @@
               <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
               <span>Danh sách Báo giá đã lưu (<span id="history-count-badge">0</span>)</span>
             </h4>
-            <p class="text-[11px] text-slate-500 mt-0.5">Tự động lưu theo Số báo giá khi xem trước bản in hoặc bấm Lưu vào lịch sử.</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Tự động lưu thời gian, người lập & tên thiết bị xuất báo giá giữa nhiều máy tính/điện thoại.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncHistoryWithGoogleOne(true)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+              <span>Đồng bộ Google One</span>
+            </button>
             <button type="button" onclick="saveCurrentQuoteToHistory(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-extrabold flex items-center gap-1.5 shrink-0">
               <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
               <span>Lưu phiếu hiện tại</span>
@@ -1097,14 +1144,91 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="history-search-input" oninput="renderQuoteHistoryList()" placeholder="Tìm theo số báo giá, tên khách hàng, SĐT, địa chỉ hoặc người lập..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-slate-900" />
+          <input type="text" id="history-search-input" oninput="renderQuoteHistoryList()" placeholder="Tìm theo số báo giá, tên khách hàng, SĐT, địa chỉ, người lập hoặc tên thiết bị..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-slate-900" />
         </div>
 
         <div id="settings-history-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- TAB 7: SAO LƯU JSON & THÔNG TIN XƯỞNG -->
+      <!-- TAB 7: SAO LƯU JSON, GOOGLE ONE & THÔNG TIN XƯỞNG -->
       <div id="spanel-backup" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- CẤU HÌNH BACKEND / DATABASE CHUNG LƯU VÀO GOOGLE ONE (GOOGLE DRIVE) -->
+        <div class="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-xs uppercase text-emerald-950 flex items-center gap-1.5">
+                <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i>
+                <span>Kết nối Database chung lưu vào Google One (Google Drive) của bạn</span>
+              </h4>
+              <p class="text-[11px] text-emerald-900/80 mt-0.5">Toàn bộ lịch sử báo giá & cập nhật bảng giá từ các máy tính/điện thoại của nhân viên sẽ tự động lưu vào Google Drive (Google One) của bạn.</p>
+            </div>
+            <button type="button" onclick="toggleGoogleScriptGuide()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold">
+              Xem mã & Hướng dẫn 3 bước
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="set-google-webhook-url" placeholder="Dán URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec)" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 text-xs bg-white font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button type="button" onclick="saveGoogleOneWebhookUrl()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-extrabold shrink-0">
+              Lưu & Kết nối Google One
+            </button>
+          </div>
+
+          <!-- Khung hướng dẫn & mã Google Apps Script -->
+          <div id="google-script-guide-box" class="hidden p-3.5 rounded-xl bg-white border border-emerald-200 space-y-2.5 text-xs text-slate-700">
+            <div class="font-extrabold text-slate-900">Hướng dẫn tạo kho lưu trữ Google One miễn phí trong 1 phút:</div>
+            <ol class="list-decimal pl-5 space-y-1 text-[11.5px]">
+              <li>Truy cập <a href="https://script.google.com" target="_blank" rel="noopener" class="text-emerald-700 font-bold underline">script.google.com</a> bằng tài khoản Google One của bạn → bấm <b>Dự án mới (New Project)</b>.</li>
+              <li>Xóa hết mã mặc định, dán đoạn mã bên dưới vào và bấm <b>Lưu</b>.</li>
+              <li>Bấm <b>Triển khai (Deploy) → Tùy chọn triển khai mới (New deployment)</b> → chọn loại <b>Ứng dụng web (Web app)</b> → mục <i>Người có quyền truy cập (Who has access)</i> chọn <b>Bất kỳ ai (Anyone)</b> → bấm <b>Triển khai</b> và copy đường link dán vào ô phía trên.</li>
+            </ol>
+            <div class="relative">
+              <button type="button" onclick="copyGoogleAppsScriptCode()" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-bold">
+                Sao chép mã
+              </button>
+              <pre id="google-apps-script-code" class="p-3 rounded-xl bg-slate-950 text-emerald-300 text-[10.5px] overflow-x-auto leading-relaxed">const FILE_NAME = "A5A_BaoGia_History_DB.json";
+
+function getDbFile() {
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  if (files.hasNext()) return files.next();
+  return DriveApp.createFile(FILE_NAME, '{"history":[],"settings":null}', MimeType.PLAIN_TEXT);
+}
+
+function readDb(file) {
+  try {
+    const raw = JSON.parse(file.getBlob().getDataAsString() || "{}");
+    if (Array.isArray(raw)) return { history: raw, settings: null };
+    return { history: Array.isArray(raw.history) ? raw.history : [], settings: raw.settings || null };
+  } catch (err) {
+    return { history: [], settings: null };
+  }
+}
+
+function doGet(e) {
+  const db = readDb(getDbFile());
+  return ContentService.createTextOutput(JSON.stringify(db)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const file = getDbFile();
+  const db = readDb(file);
+  const body = JSON.parse(e.postData.contents || "{}");
+  if (body.action === "delete" && body.id) {
+    db.history = db.history.filter(item => item.id !== body.id);
+  } else if (body.action === "upsert" && body.record) {
+    const idx = db.history.findIndex(item => item.quoteCode === body.record.quoteCode);
+    if (idx !== -1) db.history[idx] = body.record;
+    else db.history.unshift(body.record);
+  } else if (body.action === "sync_settings" && body.settings) {
+    db.settings = body.settings;
+  }
+  file.setContent(JSON.stringify(db));
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: db.history.length })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            </div>
+          </div>
+        </div>
+
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
           <h4 class="font-extrabold text-xs uppercase text-slate-800">Thông tin Đơn vị & Cấu hình mặc định</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1207,7 +1331,9 @@
     // =========================================================================
     // 1. DỮ LIỆU MẶC ĐỊNH CỦA XƯỞNG NỘI THẤT & NHÔM KÍNH A5+A
     // =========================================================================
-    const QUOTE_STORAGE_KEY = 'A5A_QUICK_QUOTE_HOANTHIEN_V1';
+    const QUOTE_STORAGE_KEY = 'A5A_QUICK_QUOTE_HOANCHINH_V2';
+    const DEVICE_NAME_STORAGE_KEY = 'A5A_CURRENT_DEVICE_NAME_V1';
+    const SESSION_QUOTER_STORAGE_KEY = 'A5A_ACTIVE_QUOTER_NAME_V1';
 
     const DEFAULT_WORKSHOP_CONFIG = {
       companyName: 'CÔNG TY TNHH TƯ VẤN THIẾT KẾ A5+A',
@@ -1216,6 +1342,7 @@
       phone: '0968.23.24.24 | 0865.733.993 | 0867.58.58.28',
       defaultQuoter: 'KTS. Nguyễn Duy Sang',
       settingsPassword: 'a5a2025',
+      googleOneWebhookUrl: '',
       printTitle: 'BẢNG BÁO GIÁ THI CÔNG NỘI THẤT & NHÔM KÍNH',
       printSubtitle: 'Kính gửi Quý khách hàng bảng dự toán chi tiết hạng mục thi công theo khối lượng thực tế',
       printTermsHeading: 'Ghi chú & Điều khoản báo giá:',
@@ -1301,7 +1428,205 @@
     ];
 
     // =========================================================================
-    // 2. TRẠNG THÁI (STATE) & HÀM TIỆN ÍCH CƠ SỞ
+    // 2. HÀM TIỆN ÍCH, NHẬN DIỆN THIẾT BỊ & XÁC NHẬN NGƯỜI BÁO GIÁ
+    // =========================================================================
+    function escapeAttr(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeJsStr(val) {
+      return String(val ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    function detectDefaultDeviceName() {
+      const ua = navigator.userAgent || '';
+      let device = 'Máy tính';
+      if (/iPhone/i.test(ua)) device = 'iPhone';
+      else if (/iPad/i.test(ua)) device = 'iPad';
+      else if (/Samsung|SM-/i.test(ua)) device = 'Điện thoại Samsung';
+      else if (/OPPO|CPH/i.test(ua)) device = 'Điện thoại OPPO';
+      else if (/Xiaomi|Redmi|POCO/i.test(ua)) device = 'Điện thoại Xiaomi';
+      else if (/Android/i.test(ua)) device = 'Điện thoại Android';
+      else if (/Macintosh|Mac OS X/i.test(ua)) device = 'MacBook / Mac';
+      else if (/Windows/i.test(ua)) device = 'PC Windows';
+
+      let browser = '';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+      else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+
+      return browser ? `${device} (${browser})` : device;
+    }
+
+    function getCurrentDeviceName() {
+      try {
+        const saved = localStorage.getItem(DEVICE_NAME_STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (e) {}
+      return detectDefaultDeviceName();
+    }
+
+    let autoHistoryBackupTimer = null;
+    function scheduleAutoHistoryBackup() {
+      clearTimeout(autoHistoryBackupTimer);
+      autoHistoryBackupTimer = setTimeout(() => {
+        const c = window.quoteState?.customer || {};
+        const hasItems = Array.isArray(window.quoteState?.rooms) && window.quoteState.rooms.some(r => r.items && r.items.length > 0);
+        if ((c.name || '').trim() || (c.phone || '').trim() || hasItems) {
+          saveCurrentQuoteToHistory(false, true);
+        }
+      }, 1500);
+    }
+
+    function updateCurrentDeviceName(val) {
+      const clean = String(val || '').trim();
+      try {
+        if (clean) localStorage.setItem(DEVICE_NAME_STORAGE_KEY, clean);
+        else localStorage.removeItem(DEVICE_NAME_STORAGE_KEY);
+      } catch (e) {}
+      scheduleAutoHistoryBackup();
+    }
+
+    function openQuoterEntryGate() {
+      const gateModal = document.getElementById('modal-quoter-gate');
+      const quoterInput = document.getElementById('gate-quoter-input');
+      const deviceInput = document.getElementById('gate-device-input');
+      const errEl = document.getElementById('gate-quoter-error');
+      if (!gateModal) return;
+
+      let rememberedQuoter = '';
+      try {
+        rememberedQuoter = sessionStorage.getItem(SESSION_QUOTER_STORAGE_KEY) || localStorage.getItem(SESSION_QUOTER_STORAGE_KEY) || '';
+      } catch (e) {}
+
+      if (quoterInput) {
+        quoterInput.value = rememberedQuoter || window.quoteState?.customer?.quoterName || '';
+      }
+      if (deviceInput) {
+        deviceInput.value = getCurrentDeviceName();
+      }
+      if (errEl) errEl.classList.add('hidden');
+
+      gateModal.classList.remove('hidden');
+      safeCreateIcons();
+      setTimeout(() => {
+        if (quoterInput) {
+          quoterInput.focus();
+          quoterInput.select();
+        }
+      }, 60);
+    }
+
+    function confirmQuoterEntryGate() {
+      const quoterInput = document.getElementById('gate-quoter-input');
+      const deviceInput = document.getElementById('gate-device-input');
+      const errEl = document.getElementById('gate-quoter-error');
+      const quoterName = (quoterInput?.value || '').trim();
+      const deviceName = (deviceInput?.value || '').trim() || detectDefaultDeviceName();
+
+      if (!quoterName) {
+        if (errEl) errEl.classList.remove('hidden');
+        quoterInput?.focus();
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(SESSION_QUOTER_STORAGE_KEY, quoterName);
+        localStorage.setItem(SESSION_QUOTER_STORAGE_KEY, quoterName);
+      } catch (e) {}
+
+      updateCurrentDeviceName(deviceName);
+      window.quoteState.customer.quoterName = quoterName;
+      syncCustomerInputsFromState();
+      saveCurrentQuoteToHistory(false, true);
+      closeModal('modal-quoter-gate');
+
+      if (window.workshopConfig.googleOneWebhookUrl) {
+        syncHistoryWithGoogleOne(false);
+      }
+      showToast(`Xin chào ${quoterName}! Đã đồng bộ thiết bị "${deviceName}".`);
+    }
+
+    function safeCreateIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function formatVND(num) {
+      const n = Math.round(Number(num) || 0);
+      return n.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function formatPriceNumber(num) {
+      const n = Math.round(Number(num) || 0);
+      return n.toLocaleString('vi-VN');
+    }
+
+    function parseFormattedPrice(val) {
+      if (typeof val === 'number') return val;
+      const digits = String(val || '').replace(/[^\d]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      return Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function normalizeVietnamese(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    function generateAutoQuoteCode() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const datePart = `${yyyy}${mm}${dd}`;
+      const seqKey = 'A5A_QUOTE_SEQ_' + datePart;
+      let seq = 1;
+      try {
+        seq = parseInt(localStorage.getItem(seqKey) || '0', 10) + 1;
+        localStorage.setItem(seqKey, String(seq));
+      } catch (e) {}
+      return `BG-A5A-${datePart}-${String(seq).padStart(2, '0')}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const dot = document.getElementById('toast-dot');
+      const text = document.getElementById('toast-msg');
+      if (!box || !text) return;
+      text.textContent = msg;
+      if (dot) {
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (type === 'error' ? 'bg-rose-500' : 'bg-amber-400');
+      }
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId)?.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 3. TRẠNG THÁI (STATE) & ĐỒNG BỘ LỊCH SỬ / CÀI ĐẶT ĐA THIẾT BỊ
     // =========================================================================
     window.workshopConfig = JSON.parse(JSON.stringify(DEFAULT_WORKSHOP_CONFIG));
     window.carcassMaterials = JSON.parse(JSON.stringify(DEFAULT_CARCASS_MATERIALS));
@@ -1310,6 +1635,7 @@
     window.comboTemplates = JSON.parse(JSON.stringify(DEFAULT_COMBO_TEMPLATES));
     window.catalogItems = JSON.parse(JSON.stringify(DEFAULT_CATALOG_ITEMS));
     window.quoteHistory = [];
+    window.settingsLastUpdatedAt = '';
 
     window.quoteState = {
       customer: {
@@ -1427,32 +1753,6 @@
     let originalDocumentTitleBeforePrint = '';
     let activeMobileTab = 'edit';
 
-    function escapeAttr(val) {
-      return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function escapeJsStr(val) {
-      return String(val ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '&quot;');
-    }
-
-    function safeCreateIcons() {
-      try {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      } catch (e) {
-        console.warn('Lucide icon skipped:', e);
-      }
-    }
-
     function updateHistoryCountIndicators() {
       const count = Array.isArray(window.quoteHistory) ? window.quoteHistory.length : 0;
       const quickEl = document.getElementById('quick-history-count');
@@ -1498,72 +1798,222 @@
       return Array.from(map.values()).sort((a, b) => new Date(b.savedAt || 0).getTime() - new Date(a.savedAt || 0).getTime());
     }
 
+    function saveAllState() {
+      try {
+        localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify({
+          settingsLastUpdatedAt: window.settingsLastUpdatedAt,
+          workshopConfig: window.workshopConfig,
+          carcassMaterials: window.carcassMaterials,
+          doorMaterials: window.doorMaterials,
+          accessoryMaterials: window.accessoryMaterials,
+          comboTemplates: window.comboTemplates,
+          catalogItems: window.catalogItems,
+          quoteHistory: window.quoteHistory,
+          quoteState: window.quoteState
+        }));
+        const badge = document.getElementById('save-status-badge');
+        if (badge) {
+          const now = new Date();
+          badge.textContent = `Đã lưu ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        scheduleAutoHistoryBackup();
+      } catch (e) {
+        console.error('Lỗi lưu LocalStorage:', e);
+      }
+    }
+
+    let settingsSyncDebounceTimer = null;
+    function broadcastSettingsSync(immediate = false) {
+      window.settingsLastUpdatedAt = new Date().toISOString();
+      saveAllState();
+      clearTimeout(settingsSyncDebounceTimer);
+      const triggerSync = () => {
+        const settingsPayload = {
+          updatedAt: window.settingsLastUpdatedAt,
+          updatedByDevice: getCurrentDeviceName(),
+          workshopConfig: window.workshopConfig,
+          carcassMaterials: window.carcassMaterials,
+          doorMaterials: window.doorMaterials,
+          accessoryMaterials: window.accessoryMaterials,
+          comboTemplates: window.comboTemplates,
+          catalogItems: window.catalogItems
+        };
+        if (typeof window.pushSettingsToCloud === 'function') {
+          window.pushSettingsToCloud(settingsPayload);
+        }
+        pushRecordToGoogleOne('sync_settings', { settings: settingsPayload });
+      };
+      if (immediate) {
+        triggerSync();
+      } else {
+        settingsSyncDebounceTimer = setTimeout(triggerSync, 450);
+      }
+    }
+
+    function applyIncomingSyncedSettings(remoteSettings, notifyDevice = '') {
+      if (!remoteSettings || typeof remoteSettings !== 'object') return;
+      const incomingTime = new Date(remoteSettings.updatedAt || 0).getTime();
+      const currentTime = new Date(window.settingsLastUpdatedAt || 0).getTime();
+      if (incomingTime && currentTime && incomingTime <= currentTime) return;
+
+      if (remoteSettings.updatedAt) {
+        window.settingsLastUpdatedAt = remoteSettings.updatedAt;
+      }
+      if (remoteSettings.workshopConfig) {
+        const currentWebhook = window.workshopConfig.googleOneWebhookUrl;
+        window.workshopConfig = {
+          ...DEFAULT_WORKSHOP_CONFIG,
+          ...remoteSettings.workshopConfig,
+          googleOneWebhookUrl: remoteSettings.workshopConfig.googleOneWebhookUrl || currentWebhook || ''
+        };
+      }
+      if (Array.isArray(remoteSettings.carcassMaterials) && remoteSettings.carcassMaterials.length) {
+        window.carcassMaterials = remoteSettings.carcassMaterials;
+      }
+      if (Array.isArray(remoteSettings.doorMaterials) && remoteSettings.doorMaterials.length) {
+        window.doorMaterials = remoteSettings.doorMaterials;
+      }
+      if (Array.isArray(remoteSettings.accessoryMaterials) && remoteSettings.accessoryMaterials.length) {
+        window.accessoryMaterials = remoteSettings.accessoryMaterials;
+      }
+      if (Array.isArray(remoteSettings.comboTemplates) && remoteSettings.comboTemplates.length) {
+        window.comboTemplates = remoteSettings.comboTemplates;
+      }
+      if (Array.isArray(remoteSettings.catalogItems) && remoteSettings.catalogItems.length) {
+        window.catalogItems = remoteSettings.catalogItems;
+      }
+
+      ensureProjectComboState();
+      ensureRoomsDomain();
+      renderWorkshopHeaderInfo();
+      syncAllRoomsFromActiveCombo(false, 'interior');
+      syncAllRoomsFromActiveCombo(false, 'aluminum');
+      renderProjectComboSection();
+      renderRoomTabs();
+      renderActiveRoomItems();
+      renderSummaryPanel();
+
+      if (!document.getElementById('modal-advanced-settings')?.classList.contains('hidden')) {
+        if (!document.getElementById('spanel-materials')?.classList.contains('hidden')) renderSettingsMaterialsList();
+        if (!document.getElementById('spanel-aluminum')?.classList.contains('hidden')) renderSettingsAluminumList();
+        if (!document.getElementById('spanel-catalog')?.classList.contains('hidden')) renderSettingsCatalogList();
+        if (!document.getElementById('spanel-combos')?.classList.contains('hidden')) renderSettingsCombosList();
+      }
+      if (!document.getElementById('modal-catalog-picker')?.classList.contains('hidden')) {
+        renderCatalogPickerList();
+      }
+
+      saveAllState();
+      safeCreateIcons();
+      if (notifyDevice) {
+        showToast(`Đã đồng bộ cập nhật bảng giá mới từ "${notifyDevice}"!`);
+      }
+    }
+
     window.mergeHistoryLists = mergeHistoryLists;
     window.updateHistoryCountIndicators = updateHistoryCountIndicators;
     window.updateCloudSyncBadge = updateCloudSyncBadge;
+    window.saveAllState = saveAllState;
+    window.broadcastSettingsSync = broadcastSettingsSync;
+    window.applyIncomingSyncedSettings = applyIncomingSyncedSettings;
 
-    function formatVND(num) {
-      const n = Math.round(Number(num) || 0);
-      return n.toLocaleString('vi-VN') + ' đ';
+    // =========================================================================
+    // 4. KẾT NỐI GOOGLE ONE (GOOGLE DRIVE / APPS SCRIPT)
+    // =========================================================================
+    function toggleGoogleScriptGuide() {
+      const box = document.getElementById('google-script-guide-box');
+      if (box) box.classList.toggle('hidden');
     }
 
-    function formatPriceNumber(num) {
-      const n = Math.round(Number(num) || 0);
-      return n.toLocaleString('vi-VN');
-    }
-
-    function parseFormattedPrice(val) {
-      if (typeof val === 'number') return val;
-      const digits = String(val || '').replace(/[^\d]/g, '');
-      return digits ? parseInt(digits, 10) : 0;
-    }
-
-    function formatNumber(num) {
-      const n = Number(num) || 0;
-      return Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, '');
-    }
-
-    function normalizeVietnamese(str) {
-      return (str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/đ/g, 'd');
-    }
-
-    function generateAutoQuoteCode() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const datePart = `${yyyy}${mm}${dd}`;
-      const seqKey = 'A5A_QUOTE_SEQ_' + datePart;
-      let seq = 1;
+    function copyGoogleAppsScriptCode() {
+      const codeEl = document.getElementById('google-apps-script-code');
+      if (!codeEl) return;
+      const ta = document.createElement('textarea');
+      ta.value = codeEl.textContent;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
       try {
-        seq = parseInt(localStorage.getItem(seqKey) || '0', 10) + 1;
-        localStorage.setItem(seqKey, String(seq));
-      } catch (e) {}
-      return `BG-A5A-${datePart}-${String(seq).padStart(2, '0')}`;
-    }
-
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toast-box');
-      const dot = document.getElementById('toast-dot');
-      const text = document.getElementById('toast-msg');
-      if (!box || !text) return;
-      text.textContent = msg;
-      if (dot) {
-        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (type === 'error' ? 'bg-rose-500' : 'bg-amber-400');
+        document.execCommand('copy');
+        showToast('Đã sao chép mã Google Apps Script!');
+      } catch (e) {
+        showToast('Không thể sao chép tự động!', 'error');
       }
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+      document.body.removeChild(ta);
     }
 
-    function closeModal(modalId) {
-      document.getElementById(modalId)?.classList.add('hidden');
+    function saveGoogleOneWebhookUrl() {
+      const url = (document.getElementById('set-google-webhook-url')?.value || '').trim();
+      window.workshopConfig.googleOneWebhookUrl = url;
+      saveAllState();
+      if (url) {
+        syncHistoryWithGoogleOne(true);
+      } else {
+        updateCloudSyncBadge('local', 'Lưu nội bộ');
+        showToast('Đã ngắt kết nối Google One');
+      }
     }
 
+    async function pushRecordToGoogleOne(action, payloadObj) {
+      const webhookUrl = (window.workshopConfig.googleOneWebhookUrl || '').trim();
+      if (!webhookUrl) return;
+      try {
+        updateCloudSyncBadge('syncing', 'Đang lưu Google One...');
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payloadObj })
+        });
+        updateCloudSyncBadge('online', `Google One (${window.quoteHistory.length})`);
+      } catch (err) {
+        console.error('Lỗi gửi dữ liệu lên Google One:', err);
+        updateCloudSyncBadge('local', 'Lỗi kết nối Google One');
+      }
+    }
+
+    async function syncHistoryWithGoogleOne(showNotify = false) {
+      const webhookUrl = (window.workshopConfig.googleOneWebhookUrl || '').trim();
+      if (!webhookUrl) {
+        if (showNotify) {
+          showToast('Bạn chưa dán URL Google Apps Script trong Tab 7!', 'error');
+        }
+        return;
+      }
+      try {
+        updateCloudSyncBadge('syncing', 'Đang đồng bộ Google One...');
+        const res = await fetch(webhookUrl, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remoteData = await res.json();
+        const remoteList = Array.isArray(remoteData) ? remoteData : (Array.isArray(remoteData?.history) ? remoteData.history : null);
+        if (remoteData && !Array.isArray(remoteData) && remoteData.settings) {
+          applyIncomingSyncedSettings(remoteData.settings, remoteData.settings.updatedByDevice || 'Google One');
+        }
+        if (Array.isArray(remoteList)) {
+          window.quoteHistory = mergeHistoryLists(window.quoteHistory, remoteList);
+          saveAllState();
+          updateHistoryCountIndicators();
+          if (!document.getElementById('spanel-history')?.classList.contains('hidden')) {
+            renderQuoteHistoryList();
+          }
+          updateCloudSyncBadge('online', `Google One (${window.quoteHistory.length})`);
+          if (showNotify) {
+            showToast(`Đã đồng bộ ${window.quoteHistory.length} báo giá & cấu hình từ Google One!`);
+          }
+        }
+      } catch (err) {
+        console.error('Lỗi tải dữ liệu từ Google One:', err);
+        updateCloudSyncBadge('local', 'Lưu nội bộ');
+        if (showNotify) {
+          showToast('Không thể kết nối Google One — kiểm tra lại URL Web App!', 'error');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. LOGIC PHÂN LOẠI HẠNG MỤC, COMBO 3 PHẠM VI & PHÒNG THI CÔNG
+    // =========================================================================
     function isAluminumItem(item, room = null) {
       if (room && room.domain === 'aluminum') return true;
       if (room && room.domain === 'interior') return false;
@@ -1617,32 +2067,6 @@
       map.forEach((val, key) => result.push({ roomName: key, items: val }));
       return result;
     }
-
-    // =========================================================================
-    // 3. LƯU & TẢI DỮ LIỆU + CẤU HÌNH COMBO 3 PHẠM VI NỘI THẤT & NHÔM KÍNH
-    // =========================================================================
-    function saveAllState() {
-      try {
-        localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify({
-          workshopConfig: window.workshopConfig,
-          carcassMaterials: window.carcassMaterials,
-          doorMaterials: window.doorMaterials,
-          accessoryMaterials: window.accessoryMaterials,
-          comboTemplates: window.comboTemplates,
-          catalogItems: window.catalogItems,
-          quoteHistory: window.quoteHistory,
-          quoteState: window.quoteState
-        }));
-        const badge = document.getElementById('save-status-badge');
-        if (badge) {
-          const now = new Date();
-          badge.textContent = `Đã lưu ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        }
-      } catch (e) {
-        console.error('Lỗi lưu LocalStorage:', e);
-      }
-    }
-    window.saveAllState = saveAllState;
 
     function inferComboScope(cb) {
       if (cb.scope && ['whole', 'kitchen', 'bedroom'].includes(cb.scope)) return cb.scope;
@@ -1930,6 +2354,7 @@
         const raw = localStorage.getItem(QUOTE_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (parsed.settingsLastUpdatedAt) window.settingsLastUpdatedAt = parsed.settingsLastUpdatedAt;
           if (parsed.workshopConfig) window.workshopConfig = { ...DEFAULT_WORKSHOP_CONFIG, ...parsed.workshopConfig };
           if (Array.isArray(parsed.carcassMaterials) && parsed.carcassMaterials.length) window.carcassMaterials = parsed.carcassMaterials;
           if (Array.isArray(parsed.doorMaterials) && parsed.doorMaterials.length) window.doorMaterials = parsed.doorMaterials;
@@ -1959,7 +2384,7 @@
     }
 
     // =========================================================================
-    // 4. THÔNG TIN KHÁCH HÀNG, XƯỞNG, CHIẾT KHẤU / VAT & ĐỒNG BỘ THIẾT BỊ
+    // 6. THÔNG TIN KHÁCH HÀNG, XƯỞNG, CHIẾT KHẤU / VAT & TÊN THIẾT BỊ
     // =========================================================================
     function renderWorkshopHeaderInfo() {
       const compEl = document.getElementById('top-company-name');
@@ -1995,6 +2420,7 @@
       setVal('sum-discount-val', c.discountValue || 0);
       setVal('sum-discount-type', c.discountType || 'percent');
       setVal('sum-vat-percent', c.vatPercent || 0);
+      setVal('current-device-name-input', getCurrentDeviceName());
     }
 
     function updateCustomerField(field, value) {
@@ -2025,6 +2451,9 @@
       syncCustomerInputsFromState();
       renderAll();
       syncLayoutForDevice();
+      if (window.workshopConfig.googleOneWebhookUrl) {
+        syncHistoryWithGoogleOne(false);
+      }
       try {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (e) {}
@@ -2095,7 +2524,7 @@
     }
 
     // =========================================================================
-    // 5. RENDER COMBO, KHU VỰC PHÒNG, HẠNG MỤC & TỔNG HỢP DỰ TOÁN
+    // 7. RENDER COMBO, KHU VỰC PHÒNG, HẠNG MỤC & TỔNG HỢP DỰ TOÁN
     // =========================================================================
     function switchComboDomain(domain) {
       const pc = ensureProjectComboState();
@@ -2321,7 +2750,7 @@
         const accText = aMat ? aMat.name : 'Phụ kiện đồng bộ';
 
         return `
-          <button type="button" onclick="selectProjectComboPreset('${escapeJsStr(cb.id)}')"
+          <button type="button" onclick="selectProjectComboPreset('${escapeAttr(cb.id)}')"
             class="aspect-square sm:aspect-auto sm:min-h-[154px] text-left p-2.5 sm:p-3 rounded-2xl border-2 transition flex flex-col justify-between gap-1.5 overflow-hidden ${isSelected ? 'border-slate-900 bg-slate-900 text-white shadow-md' : 'border-slate-200 bg-slate-50/70 hover:border-slate-400 hover:bg-white text-slate-900'}">
             <div class="flex items-start justify-between gap-1.5 w-full">
               <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? 'bg-amber-400 text-slate-950' : 'bg-white border border-slate-200 text-slate-800'}">
@@ -2729,8 +3158,8 @@
         const isAlu = isAluminumItem(item, room);
         const part1Label = isAlu ? 'Nhôm:' : 'Thùng:';
         const part2Label = isAlu ? 'Kính:' : 'Cánh:';
-        const safeIdJs = escapeJsStr(item.id);
-        const safeIdAttr = escapeAttr(item.id);
+        const safeItemId = escapeJsStr(item.id);
+        const domItemId = escapeAttr(item.id);
         const splitDetailHtml = item.isSplit
           ? `<div class="mt-1.5 grid grid-cols-1 ${isAlu ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-1.5 text-[11px]">
                <div class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-between gap-2">
@@ -2763,13 +3192,13 @@
 
               <div class="flex items-center gap-1.5 shrink-0">
                 <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[10px] font-bold">
-                  <button type="button" onclick="quickToggleItemSplit('${safeIdJs}', false)" class="px-2 py-1 rounded-md transition ${!item.isSplit ? 'bg-slate-900 text-amber-400' : 'text-slate-600'}">Gộp</button>
-                  <button type="button" onclick="quickToggleItemSplit('${safeIdJs}', true)" class="px-2 py-1 rounded-md transition ${item.isSplit ? 'bg-amber-500 text-slate-950' : 'text-slate-600'}">Tách</button>
+                  <button type="button" onclick="quickToggleItemSplit('${safeItemId}', false)" class="px-2 py-1 rounded-md transition ${!item.isSplit ? 'bg-slate-900 text-amber-400' : 'text-slate-600'}">Gộp</button>
+                  <button type="button" onclick="quickToggleItemSplit('${safeItemId}', true)" class="px-2 py-1 rounded-md transition ${item.isSplit ? 'bg-amber-500 text-slate-950' : 'text-slate-600'}">Tách</button>
                 </div>
-                <button type="button" onclick="openItemEditor('${safeIdJs}')" title="Sửa chi tiết vật liệu & ghi chú" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                <button type="button" onclick="openItemEditor('${safeItemId}')" title="Sửa chi tiết vật liệu & ghi chú" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
                   <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" onclick="deleteItemFromRoom('${safeIdJs}')" title="Xóa hạng mục" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">
+                <button type="button" onclick="deleteItemFromRoom('${safeItemId}')" title="Xóa hạng mục" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -2779,56 +3208,56 @@
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Dài (m)</label>
                 <input type="number" step="0.01" inputmode="decimal" value="${item.l || ''}" placeholder="0"
-                  oninput="onInlineItemDimChange('${safeIdJs}', 'l', this.value)"
+                  oninput="onInlineItemDimChange('${safeItemId}', 'l', this.value)"
                   class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-slate-900 text-center outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Rộng (m)</label>
                 <input type="number" step="0.01" inputmode="decimal" value="${item.w || ''}" placeholder="0"
-                  oninput="onInlineItemDimChange('${safeIdJs}', 'w', this.value)"
+                  oninput="onInlineItemDimChange('${safeItemId}', 'w', this.value)"
                   class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-slate-900 text-center outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Cao (m)</label>
                 <input type="number" step="0.01" inputmode="decimal" value="${item.h || ''}" placeholder="0"
-                  oninput="onInlineItemDimChange('${safeIdJs}', 'h', this.value)"
+                  oninput="onInlineItemDimChange('${safeItemId}', 'h', this.value)"
                   class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-slate-900 text-center outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
 
               <div>
                 <div class="flex items-center justify-between mb-0.5">
                   <label class="text-[10px] font-extrabold text-slate-700 uppercase">KL (${escapeAttr(item.unit)})</label>
-                  <select onchange="onInlineItemCalcModeChange('${safeIdJs}', this.value)" class="text-[9px] font-bold bg-transparent text-amber-700 outline-none">
+                  <select onchange="onInlineItemCalcModeChange('${safeItemId}', this.value)" class="text-[9px] font-bold bg-transparent text-amber-700 outline-none">
                     <option value="DxC" ${item.calcMode === 'DxC' ? 'selected' : ''}>D×C</option>
                     <option value="DxR" ${item.calcMode === 'DxR' ? 'selected' : ''}>D×R</option>
                     <option value="D" ${item.calcMode === 'D' ? 'selected' : ''}>Dài</option>
                     <option value="MANUAL" ${item.calcMode === 'MANUAL' ? 'selected' : ''}>Tay</option>
                   </select>
                 </div>
-                <input type="number" step="0.01" inputmode="decimal" id="inline-qty-${safeIdAttr}" value="${item.qty || 0}"
-                  oninput="onInlineItemQtyChange('${safeIdJs}', this.value)"
+                <input type="number" step="0.01" inputmode="decimal" id="inline-qty-${domItemId}" value="${item.qty || 0}"
+                  oninput="onInlineItemQtyChange('${safeItemId}', this.value)"
                   class="w-full px-2 py-1.5 rounded-lg border-2 border-slate-900 bg-white text-sm font-extrabold text-slate-900 text-center outline-none" />
               </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">${isAlu ? 'Nhôm+Kính/m²' : 'Đơn giá'}</label>
-                <input type="text" inputmode="numeric" id="inline-price-${safeIdAttr}" value="${formatPriceNumber(item.unitPrice || 0)}"
-                  oninput="onInlineItemPriceChange('${safeIdJs}', this)"
+                <input type="text" inputmode="numeric" id="inline-price-${domItemId}" value="${formatPriceNumber(item.unitPrice || 0)}"
+                  oninput="onInlineItemPriceChange('${safeItemId}', this)"
                   class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-amber-700 text-right outline-none focus:ring-2 focus:ring-amber-500" />
               </div>
 
               ${isAlu ? `
                 <div>
                   <label class="block text-[10px] font-bold text-sky-800 uppercase mb-0.5">Phụ kiện</label>
-                  <input type="text" inputmode="numeric" id="inline-acc-${safeIdAttr}" value="${formatPriceNumber(item.accPrice || 0)}"
-                    oninput="onInlineItemAccPriceChange('${safeIdJs}', this)"
+                  <input type="text" inputmode="numeric" id="inline-acc-${domItemId}" value="${formatPriceNumber(item.accPrice || 0)}"
+                    oninput="onInlineItemAccPriceChange('${safeItemId}', this)"
                     class="w-full px-2 py-1.5 rounded-lg border border-sky-300 bg-white text-xs sm:text-sm font-extrabold text-sky-800 text-right outline-none focus:ring-2 focus:ring-sky-500" />
                 </div>
               ` : ''}
 
               <div class="text-right">
                 <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Thành tiền</span>
-                <div id="inline-total-${safeIdAttr}" class="py-1.5 text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                <div id="inline-total-${domItemId}" class="py-1.5 text-xs sm:text-sm font-extrabold text-slate-900 truncate">
                   ${formatVND(lineTotal)}
                 </div>
               </div>
@@ -2837,7 +3266,7 @@
             <div class="flex items-center gap-2 bg-amber-50/40 px-2.5 py-1.5 rounded-xl border border-amber-200/70">
               <span class="text-[10px] font-extrabold uppercase text-amber-900 shrink-0">Ghi chú:</span>
               <input type="text" value="${escapeAttr(item.note || '')}"
-                oninput="onInlineItemNoteChange('${safeIdJs}', this.value)"
+                oninput="onInlineItemNoteChange('${safeItemId}', this.value)"
                 placeholder="Nhập ghi chú trực tiếp (phụ kiện, kính, mặt đá, màu sắc...)"
                 class="w-full bg-transparent text-xs text-slate-700 placeholder:text-slate-400 outline-none" />
             </div>
@@ -3060,7 +3489,7 @@
     }
 
     // =========================================================================
-    // 6. MODAL THÊM / SỬA HẠNG MỤC & CHỌN HẠNG MỤC MẪU
+    // 8. MODAL THÊM / SỬA HẠNG MỤC & CHỌN HẠNG MỤC MẪU
     // =========================================================================
     function openItemEditor(itemId = null) {
       editingItemId = itemId;
@@ -3454,7 +3883,7 @@
     }
 
     // =========================================================================
-    // 7. CÀI ĐẶT NÂNG CAO (7 TABS QUẢN TRỊ ĐẦY ĐỦ)
+    // 9. CÀI ĐẶT NÂNG CAO (7 TABS QUẢN TRỊ & ĐỒNG BỘ TỰ ĐỘNG ĐA THIẾT BỊ)
     // =========================================================================
     function openAdvancedSettings(defaultTab = 'materials') {
       if (!window.isSettingsUnlocked) {
@@ -3535,6 +3964,8 @@
         document.getElementById('print-cfg-shop-sign-sub').value = window.workshopConfig.printShopSignSub || DEFAULT_WORKSHOP_CONFIG.printShopSignSub;
       }
       if (tab === 'backup') {
+        const gUrlEl = document.getElementById('set-google-webhook-url');
+        if (gUrlEl) gUrlEl.value = window.workshopConfig.googleOneWebhookUrl || '';
         document.getElementById('set-company-name').value = window.workshopConfig.companyName || '';
         document.getElementById('set-workshop-name').value = window.workshopConfig.name || '';
         document.getElementById('set-workshop-phone').value = window.workshopConfig.phone || '';
@@ -3552,51 +3983,57 @@
       const intDoors = window.doorMaterials.filter(m => (m.domain || 'interior') === 'interior');
 
       if (cList) {
-        cList.innerHTML = intCarcass.map(m => `
-          <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeAttr(m.name)}"
-                onchange="updateCarcassMaterialInline('${escapeJsStr(m.id)}', 'name', this.value)"
-                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-bold text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
-              <button type="button" onclick="deleteCarcassMaterial('${escapeJsStr(m.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-semibold text-slate-500">Đơn giá thùng:</span>
-              <div class="flex items-center gap-1">
-                <input type="number" step="10000" value="${m.price || 0}"
-                  onchange="updateCarcassMaterialInline('${escapeJsStr(m.id)}', 'price', this.value)"
-                  class="w-32 px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-extrabold text-right text-amber-700 bg-slate-50/60 focus:bg-white outline-none" />
-                <span class="text-[10px] font-bold text-slate-500">đ</span>
+        cList.innerHTML = intCarcass.map(m => {
+          const safeId = escapeJsStr(m.id);
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeAttr(m.name)}"
+                  onchange="updateCarcassMaterialInline('${safeId}', 'name', this.value)"
+                  class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-bold text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
+                <button type="button" onclick="deleteCarcassMaterial('${safeId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-slate-500">Đơn giá thùng:</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" step="10000" value="${m.price || 0}"
+                    onchange="updateCarcassMaterialInline('${safeId}', 'price', this.value)"
+                    class="w-32 px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-extrabold text-right text-amber-700 bg-slate-50/60 focus:bg-white outline-none" />
+                  <span class="text-[10px] font-bold text-slate-500">đ</span>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       if (dList) {
-        dList.innerHTML = intDoors.map(m => `
-          <div class="p-2.5 rounded-xl bg-white border border-amber-200 space-y-1.5">
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeAttr(m.name)}"
-                onchange="updateDoorMaterialInline('${escapeJsStr(m.id)}', 'name', this.value)"
-                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-bold text-slate-900 bg-amber-50/30 focus:bg-white outline-none" />
-              <button type="button" onclick="deleteDoorMaterial('${escapeJsStr(m.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-semibold text-amber-900/70">Đơn giá cánh:</span>
-              <div class="flex items-center gap-1">
-                <input type="number" step="10000" value="${m.price || 0}"
-                  onchange="updateDoorMaterialInline('${escapeJsStr(m.id)}', 'price', this.value)"
-                  class="w-32 px-2.5 py-1 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-extrabold text-right text-amber-800 bg-amber-50/30 focus:bg-white outline-none" />
-                <span class="text-[10px] font-bold text-amber-900/70">đ</span>
+        dList.innerHTML = intDoors.map(m => {
+          const safeId = escapeJsStr(m.id);
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-amber-200 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeAttr(m.name)}"
+                  onchange="updateDoorMaterialInline('${safeId}', 'name', this.value)"
+                  class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-bold text-slate-900 bg-amber-50/30 focus:bg-white outline-none" />
+                <button type="button" onclick="deleteDoorMaterial('${safeId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-amber-900/70">Đơn giá cánh:</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" step="10000" value="${m.price || 0}"
+                    onchange="updateDoorMaterialInline('${safeId}', 'price', this.value)"
+                    class="w-32 px-2.5 py-1 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-extrabold text-right text-amber-800 bg-amber-50/30 focus:bg-white outline-none" />
+                  <span class="text-[10px] font-bold text-amber-900/70">đ</span>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       safeCreateIcons();
     }
@@ -3611,10 +4048,11 @@
       } else if (field === 'price') {
         mat.price = parseFloat(val) || 0;
       }
+      syncAllRoomsFromActiveCombo(false, mat.domain || 'interior');
       renderProjectComboSection();
-      saveAllState();
+      broadcastSettingsSync();
       safeCreateIcons();
-      showToast('Đã cập nhật đơn giá!');
+      showToast('Đã cập nhật đơn giá & đồng bộ các thiết bị!');
     }
 
     function updateDoorMaterialInline(id, field, val) {
@@ -3627,10 +4065,11 @@
       } else if (field === 'price') {
         mat.price = parseFloat(val) || 0;
       }
+      syncAllRoomsFromActiveCombo(false, mat.domain || 'interior');
       renderProjectComboSection();
-      saveAllState();
+      broadcastSettingsSync();
       safeCreateIcons();
-      showToast('Đã cập nhật đơn giá!');
+      showToast('Đã cập nhật đơn giá & đồng bộ các thiết bị!');
     }
 
     function addCarcassMaterial() {
@@ -3642,8 +4081,8 @@
       document.getElementById('new-carcass-price').value = '';
       renderSettingsMaterialsList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã thêm vật liệu thùng mới');
+      broadcastSettingsSync(true);
+      showToast('Đã thêm vật liệu thùng mới & đồng bộ!');
     }
 
     function deleteCarcassMaterial(id) {
@@ -3653,8 +4092,8 @@
       ensureProjectComboState();
       renderSettingsMaterialsList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã xóa vật liệu thùng');
+      broadcastSettingsSync(true);
+      showToast('Đã xóa vật liệu thùng & đồng bộ!');
     }
 
     function addDoorMaterial() {
@@ -3666,8 +4105,8 @@
       document.getElementById('new-door-price').value = '';
       renderSettingsMaterialsList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã thêm vật liệu cánh mới');
+      broadcastSettingsSync(true);
+      showToast('Đã thêm vật liệu cánh mới & đồng bộ!');
     }
 
     function deleteDoorMaterial(id) {
@@ -3677,8 +4116,8 @@
       ensureProjectComboState();
       renderSettingsMaterialsList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã xóa vật liệu cánh');
+      broadcastSettingsSync(true);
+      showToast('Đã xóa vật liệu cánh & đồng bộ!');
     }
 
     function renderSettingsAluminumList() {
@@ -3690,75 +4129,84 @@
       const aluGlasses = window.doorMaterials.filter(m => m.domain === 'aluminum');
 
       if (pList) {
-        pList.innerHTML = aluProfiles.map(m => `
-          <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeAttr(m.name)}"
-                onchange="updateCarcassMaterialInline('${escapeJsStr(m.id)}', 'name', this.value)"
-                class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-bold text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
-              <button type="button" onclick="deleteAluProfileMaterial('${escapeJsStr(m.id)}')" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-semibold text-slate-500">Giá nhôm / m²:</span>
-              <div class="flex items-center gap-1">
-                <input type="number" step="10000" value="${m.price || 0}"
-                  onchange="updateCarcassMaterialInline('${escapeJsStr(m.id)}', 'price', this.value)"
-                  class="w-28 px-2 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-extrabold text-right text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
-                <span class="text-[10px] font-bold text-slate-500">đ</span>
+        pList.innerHTML = aluProfiles.map(m => {
+          const safeId = escapeJsStr(m.id);
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeAttr(m.name)}"
+                  onchange="updateCarcassMaterialInline('${safeId}', 'name', this.value)"
+                  class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-bold text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
+                <button type="button" onclick="deleteAluProfileMaterial('${safeId}')" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-slate-500">Giá nhôm / m²:</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" step="10000" value="${m.price || 0}"
+                    onchange="updateCarcassMaterialInline('${safeId}', 'price', this.value)"
+                    class="w-28 px-2 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-extrabold text-right text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
+                  <span class="text-[10px] font-bold text-slate-500">đ</span>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       if (gList) {
-        gList.innerHTML = aluGlasses.map(m => `
-          <div class="p-2.5 rounded-xl bg-white border border-amber-200 space-y-1.5">
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeAttr(m.name)}"
-                onchange="updateDoorMaterialInline('${escapeJsStr(m.id)}', 'name', this.value)"
-                class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-bold text-slate-900 bg-amber-50/30 focus:bg-white outline-none" />
-              <button type="button" onclick="deleteAluGlassMaterial('${escapeJsStr(m.id)}')" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-semibold text-amber-900/70">Giá kính / m²:</span>
-              <div class="flex items-center gap-1">
-                <input type="number" step="10000" value="${m.price || 0}"
-                  onchange="updateDoorMaterialInline('${escapeJsStr(m.id)}', 'price', this.value)"
-                  class="w-28 px-2 py-1 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-extrabold text-right text-amber-800 bg-amber-50/30 focus:bg-white outline-none" />
-                <span class="text-[10px] font-bold text-amber-900/70">đ</span>
+        gList.innerHTML = aluGlasses.map(m => {
+          const safeId = escapeJsStr(m.id);
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-amber-200 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeAttr(m.name)}"
+                  onchange="updateDoorMaterialInline('${safeId}', 'name', this.value)"
+                  class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-bold text-slate-900 bg-amber-50/30 focus:bg-white outline-none" />
+                <button type="button" onclick="deleteAluGlassMaterial('${safeId}')" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-amber-900/70">Giá kính / m²:</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" step="10000" value="${m.price || 0}"
+                    onchange="updateDoorMaterialInline('${safeId}', 'price', this.value)"
+                    class="w-28 px-2 py-1 rounded-lg border border-amber-200 focus:border-amber-600 text-xs font-extrabold text-right text-amber-800 bg-amber-50/30 focus:bg-white outline-none" />
+                  <span class="text-[10px] font-bold text-amber-900/70">đ</span>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       if (aList) {
-        aList.innerHTML = window.accessoryMaterials.map(m => `
-          <div class="p-2.5 rounded-xl bg-white border border-sky-200 space-y-1.5">
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeAttr(m.name)}"
-                onchange="updateAluAccessoryInline('${escapeJsStr(m.id)}', 'name', this.value)"
-                class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-sky-200 focus:border-sky-600 text-xs font-bold text-slate-900 bg-sky-50/30 focus:bg-white outline-none" />
-              <button type="button" onclick="deleteAluAccessoryMaterial('${escapeJsStr(m.id)}')" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-semibold text-sky-900/70">Giá phụ kiện:</span>
-              <div class="flex items-center gap-1">
-                <input type="number" step="10000" value="${m.price || 0}"
-                  onchange="updateAluAccessoryInline('${escapeJsStr(m.id)}', 'price', this.value)"
-                  class="w-28 px-2 py-1 rounded-lg border border-sky-200 focus:border-sky-600 text-xs font-extrabold text-right text-sky-800 bg-sky-50/30 focus:bg-white outline-none" />
-                <span class="text-[10px] font-bold text-sky-900/70">đ</span>
+        aList.innerHTML = window.accessoryMaterials.map(m => {
+          const safeId = escapeJsStr(m.id);
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-sky-200 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeAttr(m.name)}"
+                  onchange="updateAluAccessoryInline('${safeId}', 'name', this.value)"
+                  class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-sky-200 focus:border-sky-600 text-xs font-bold text-slate-900 bg-sky-50/30 focus:bg-white outline-none" />
+                <button type="button" onclick="deleteAluAccessoryMaterial('${safeId}')" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-sky-900/70">Giá phụ kiện:</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" step="10000" value="${m.price || 0}"
+                    onchange="updateAluAccessoryInline('${safeId}', 'price', this.value)"
+                    class="w-28 px-2 py-1 rounded-lg border border-sky-200 focus:border-sky-600 text-xs font-extrabold text-right text-sky-800 bg-sky-50/30 focus:bg-white outline-none" />
+                  <span class="text-[10px] font-bold text-sky-900/70">đ</span>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       safeCreateIcons();
     }
@@ -3772,8 +4220,8 @@
       document.getElementById('new-alu-profile-price').value = '';
       renderSettingsAluminumList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã thêm hệ nhôm mới!');
+      broadcastSettingsSync(true);
+      showToast('Đã thêm hệ nhôm mới & đồng bộ!');
     }
 
     function deleteAluProfileMaterial(id) {
@@ -3783,8 +4231,8 @@
       ensureProjectComboState();
       renderSettingsAluminumList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã xóa hệ nhôm');
+      broadcastSettingsSync(true);
+      showToast('Đã xóa hệ nhôm & đồng bộ!');
     }
 
     function addAluGlassMaterial() {
@@ -3796,8 +4244,8 @@
       document.getElementById('new-alu-glass-price').value = '';
       renderSettingsAluminumList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã thêm loại kính mới!');
+      broadcastSettingsSync(true);
+      showToast('Đã thêm loại kính mới & đồng bộ!');
     }
 
     function deleteAluGlassMaterial(id) {
@@ -3807,8 +4255,8 @@
       ensureProjectComboState();
       renderSettingsAluminumList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã xóa loại kính');
+      broadcastSettingsSync(true);
+      showToast('Đã xóa loại kính & đồng bộ!');
     }
 
     function addAluAccessoryMaterial() {
@@ -3820,8 +4268,8 @@
       document.getElementById('new-alu-acc-price').value = '';
       renderSettingsAluminumList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã thêm bộ phụ kiện mới!');
+      broadcastSettingsSync(true);
+      showToast('Đã thêm bộ phụ kiện mới & đồng bộ!');
     }
 
     function deleteAluAccessoryMaterial(id) {
@@ -3830,8 +4278,8 @@
       ensureProjectComboState();
       renderSettingsAluminumList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã xóa bộ phụ kiện');
+      broadcastSettingsSync(true);
+      showToast('Đã xóa bộ phụ kiện & đồng bộ!');
     }
 
     function updateAluAccessoryInline(id, field, val) {
@@ -3844,10 +4292,11 @@
       } else if (field === 'price') {
         mat.price = parseFloat(val) || 0;
       }
+      syncAllRoomsFromActiveCombo(false, 'aluminum');
       renderProjectComboSection();
-      saveAllState();
+      broadcastSettingsSync();
       safeCreateIcons();
-      showToast('Đã cập nhật đơn giá phụ kiện!');
+      showToast('Đã cập nhật đơn giá phụ kiện & đồng bộ!');
     }
 
     function setCatalogFormSplitMode(isSplit) {
@@ -3950,10 +4399,10 @@
       if (id) {
         const idx = window.catalogItems.findIndex(item => item.id === id);
         if (idx !== -1) window.catalogItems[idx] = entry;
-        showToast('Đã cập nhật hạng mục mẫu!');
+        showToast('Đã cập nhật hạng mục mẫu & đồng bộ!');
       } else {
         window.catalogItems.unshift(entry);
-        showToast('Đã thêm hạng mục mẫu mới!');
+        showToast('Đã thêm hạng mục mẫu mới & đồng bộ!');
       }
 
       document.getElementById('cat-edit-id').value = '';
@@ -3967,15 +4416,15 @@
       document.getElementById('cat-door-price').value = '';
       setCatalogFormSplitMode(false);
 
-      saveAllState();
+      broadcastSettingsSync(true);
       renderSettingsCatalogList();
     }
 
     function deleteCatalogEntry(id) {
       window.catalogItems = window.catalogItems.filter(item => item.id !== id);
-      saveAllState();
+      broadcastSettingsSync(true);
       renderSettingsCatalogList();
-      showToast('Đã xóa hạng mục mẫu');
+      showToast('Đã xóa hạng mục mẫu & đồng bộ!');
     }
 
     function quickAddCatalogToGroup(roomName) {
@@ -4048,22 +4497,22 @@
           </div>
           <div class="divide-y divide-slate-100">
             ${g.items.map(c => {
+              const safeId = escapeJsStr(c.id);
               const displayPrice = c.isSplit
                 ? (Number(c.carcassPrice || 0) + Number(c.doorPrice || 0) + Number(c.accPrice || 0))
                 : Number(c.price || 0);
-              const safeCid = escapeJsStr(c.id);
               return `
                 <div class="p-3 space-y-2 hover:bg-slate-50/80 transition">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 flex-1 min-w-0">
                       <input type="text" value="${escapeAttr(c.name)}"
-                        onchange="updateCatalogEntryInline('${safeCid}', 'name', this.value)"
+                        onchange="updateCatalogEntryInline('${safeId}', 'name', this.value)"
                         class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-extrabold text-slate-900 bg-white outline-none" />
                       ${c.isSplit ? '<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">Tách chi tiết</span>' : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="editCatalogEntry('${safeCid}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">Chi tiết</button>
-                      <button type="button" onclick="deleteCatalogEntry('${safeCid}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
+                      <button type="button" onclick="editCatalogEntry('${safeId}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">Chi tiết</button>
+                      <button type="button" onclick="deleteCatalogEntry('${safeId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                       </button>
                     </div>
@@ -4074,19 +4523,19 @@
                       <div class="flex items-center gap-1.5 bg-slate-100/80 p-1.5 rounded-lg border border-slate-200">
                         <span class="text-[10px] font-bold text-slate-600 shrink-0">Phần 1:</span>
                         <input type="text" value="${escapeAttr(c.carcassSpec || '')}"
-                          onchange="updateCatalogEntryInline('${safeCid}', 'carcassSpec', this.value)"
+                          onchange="updateCatalogEntryInline('${safeId}', 'carcassSpec', this.value)"
                           class="flex-1 min-w-0 px-2 py-0.5 rounded border border-slate-200 bg-white text-[11px] text-slate-800 outline-none" />
                         <input type="number" step="10000" value="${c.carcassPrice || 0}"
-                          onchange="updateCatalogEntryInline('${safeCid}', 'carcassPrice', this.value)"
+                          onchange="updateCatalogEntryInline('${safeId}', 'carcassPrice', this.value)"
                           class="w-24 px-2 py-0.5 rounded border border-slate-200 bg-white text-[11px] font-extrabold text-right text-slate-900 outline-none" />
                       </div>
                       <div class="flex items-center gap-1.5 bg-amber-50/70 p-1.5 rounded-lg border border-amber-200">
                         <span class="text-[10px] font-bold text-amber-900 shrink-0">Phần 2:</span>
                         <input type="text" value="${escapeAttr(c.doorSpec || '')}"
-                          onchange="updateCatalogEntryInline('${safeCid}', 'doorSpec', this.value)"
+                          onchange="updateCatalogEntryInline('${safeId}', 'doorSpec', this.value)"
                           class="flex-1 min-w-0 px-2 py-0.5 rounded border border-amber-200 bg-white text-[11px] text-slate-800 outline-none" />
                         <input type="number" step="10000" value="${c.doorPrice || 0}"
-                          onchange="updateCatalogEntryInline('${safeCid}', 'doorPrice', this.value)"
+                          onchange="updateCatalogEntryInline('${safeId}', 'doorPrice', this.value)"
                           class="w-24 px-2 py-0.5 rounded border border-amber-200 bg-white text-[11px] font-extrabold text-right text-amber-800 outline-none" />
                       </div>
                     </div>
@@ -4097,12 +4546,12 @@
                   ` : `
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                       <input type="text" value="${escapeAttr(c.spec || '')}"
-                        onchange="updateCatalogEntryInline('${safeCid}', 'spec', this.value)"
+                        onchange="updateCatalogEntryInline('${safeId}', 'spec', this.value)"
                         class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-[11px] text-slate-700 bg-white outline-none" />
                       <div class="flex items-center justify-end gap-1.5 shrink-0">
                         <span class="text-[10px] font-semibold text-slate-500">Đơn giá / ${escapeAttr(c.unit)}:</span>
                         <input type="number" step="10000" value="${c.price || 0}"
-                          onchange="updateCatalogEntryInline('${safeCid}', 'price', this.value)"
+                          onchange="updateCatalogEntryInline('${safeId}', 'price', this.value)"
                           class="w-32 px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-xs font-extrabold text-right text-amber-700 bg-white outline-none" />
                         <span class="text-[10px] font-bold text-slate-500">đ</span>
                       </div>
@@ -4141,11 +4590,11 @@
         item.doorPrice = parseFloat(val) || 0;
         item.price = Number(item.carcassPrice || 0) + Number(item.doorPrice || 0) + Number(item.accPrice || 0);
       }
-      saveAllState();
+      broadcastSettingsSync();
       if (item.isSplit && (field === 'carcassPrice' || field === 'doorPrice')) {
         renderSettingsCatalogList();
       }
-      showToast('Đã cập nhật hạng mục mẫu!');
+      showToast('Đã cập nhật hạng mục mẫu & đồng bộ!');
     }
 
     function onNewComboDomainChange() {
@@ -4196,6 +4645,7 @@
       const listEl = document.getElementById('settings-combos-list');
       if (!listEl) return;
       listEl.innerHTML = window.comboTemplates.map(cb => {
+        const safeId = escapeJsStr(cb.id);
         const isAlu = cb.domain === 'aluminum';
         const curScope = !isAlu ? inferComboScope(cb) : 'whole';
         const domCarcass = window.carcassMaterials.filter(m => (m.domain || 'interior') === (isAlu ? 'aluminum' : 'interior'));
@@ -4204,33 +4654,32 @@
         const dMat = domDoors.find(m => m.id === cb.doorId) || window.doorMaterials.find(m => m.id === cb.doorId);
         const aMat = isAlu ? (window.accessoryMaterials.find(m => m.id === cb.accessoryId) || window.accessoryMaterials[0]) : null;
         const splitSum = Number(cMat?.price || 0) + Number(dMat?.price || 0) + (isAlu ? Number(aMat?.price || 0) : 0);
-        const safeCbId = escapeJsStr(cb.id);
 
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="flex-1 space-y-1.5">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <select onchange="updateComboInline('${safeCbId}', 'domain', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-100 text-[10px] font-extrabold text-slate-800 outline-none shrink-0">
+                  <select onchange="updateComboInline('${safeId}', 'domain', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-100 text-[10px] font-extrabold text-slate-800 outline-none shrink-0">
                     <option value="interior" ${!isAlu ? 'selected' : ''}>Nội Thất</option>
                     <option value="aluminum" ${isAlu ? 'selected' : ''}>Nhôm Kính</option>
                   </select>
                   ${!isAlu ? `
-                    <select onchange="updateComboInline('${safeCbId}', 'scope', this.value)" class="px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[10px] font-extrabold text-amber-950 outline-none shrink-0">
+                    <select onchange="updateComboInline('${safeId}', 'scope', this.value)" class="px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[10px] font-extrabold text-amber-950 outline-none shrink-0">
                       <option value="whole" ${curScope === 'whole' ? 'selected' : ''}>Toàn nhà</option>
                       <option value="kitchen" ${curScope === 'kitchen' ? 'selected' : ''}>Khu Bếp</option>
                       <option value="bedroom" ${curScope === 'bedroom' ? 'selected' : ''}>Phòng Ngủ</option>
                     </select>
                   ` : ''}
                   <input type="text" value="${escapeAttr(cb.name)}"
-                    onchange="updateComboInline('${safeCbId}', 'name', this.value)"
+                    onchange="updateComboInline('${safeId}', 'name', this.value)"
                     class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 font-extrabold text-xs sm:text-sm text-slate-900 bg-slate-50/60 focus:bg-white outline-none" />
                 </div>
                 <input type="text" value="${escapeAttr(cb.badge || '')}"
-                  onchange="updateComboInline('${safeCbId}', 'badge', this.value)"
+                  onchange="updateComboInline('${safeId}', 'badge', this.value)"
                   class="w-full px-2.5 py-1 rounded-lg border border-slate-200 focus:border-slate-900 text-[11px] font-semibold text-amber-800 bg-amber-50/40 focus:bg-white outline-none" />
               </div>
-              <button type="button" onclick="deleteComboTemplate('${safeCbId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+              <button type="button" onclick="deleteComboTemplate('${safeId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -4238,14 +4687,14 @@
             <div class="space-y-1.5 text-[11px]">
               <div class="flex items-center gap-1.5">
                 <span class="font-bold text-slate-600 w-14 shrink-0">${isAlu ? 'Nhôm:' : 'Thùng:'}</span>
-                <select onchange="updateComboInline('${safeCbId}', 'carcassId', this.value)"
+                <select onchange="updateComboInline('${safeId}', 'carcassId', this.value)"
                   class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-800 outline-none">
                   ${domCarcass.map(m => `<option value="${escapeAttr(m.id)}" ${m.id === cb.carcassId ? 'selected' : ''}>${escapeAttr(m.name)} (${formatVND(m.price)})</option>`).join('')}
                 </select>
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="font-bold text-amber-900 w-14 shrink-0">${isAlu ? 'Kính:' : 'Cánh:'}</span>
-                <select onchange="updateComboInline('${safeCbId}', 'doorId', this.value)"
+                <select onchange="updateComboInline('${safeId}', 'doorId', this.value)"
                   class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-amber-200 bg-amber-50/40 text-[11px] font-semibold text-slate-800 outline-none">
                   ${domDoors.map(m => `<option value="${escapeAttr(m.id)}" ${m.id === cb.doorId ? 'selected' : ''}>${escapeAttr(m.name)} (${formatVND(m.price)})</option>`).join('')}
                 </select>
@@ -4253,7 +4702,7 @@
               ${isAlu ? `
                 <div class="flex items-center gap-1.5">
                   <span class="font-bold text-sky-900 w-14 shrink-0">Phụ kiện:</span>
-                  <select onchange="updateComboInline('${safeCbId}', 'accessoryId', this.value)"
+                  <select onchange="updateComboInline('${safeId}', 'accessoryId', this.value)"
                     class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-sky-200 bg-sky-50/40 text-[11px] font-semibold text-slate-800 outline-none">
                     ${window.accessoryMaterials.map(m => `<option value="${escapeAttr(m.id)}" ${m.id === cb.accessoryId ? 'selected' : ''}>${escapeAttr(m.name)} (${formatVND(m.price)})</option>`).join('')}
                   </select>
@@ -4266,7 +4715,7 @@
               <div class="flex items-center gap-1">
                 <span class="text-[11px] font-semibold text-slate-600">Giá gộp:</span>
                 <input type="number" step="10000" value="${cb.mergedPrice || 0}"
-                  onchange="updateComboInline('${safeCbId}', 'mergedPrice', this.value)"
+                  onchange="updateComboInline('${safeId}', 'mergedPrice', this.value)"
                   class="w-28 px-2 py-1 rounded-lg border border-slate-300 focus:border-slate-900 text-xs font-extrabold text-right text-amber-700 bg-white outline-none" />
                 <span class="text-[11px] font-bold text-slate-500">đ</span>
               </div>
@@ -4327,9 +4776,9 @@
       if (['carcassId', 'doorId', 'accessoryId', 'domain', 'scope'].includes(field)) {
         renderSettingsCombosList();
       }
-      saveAllState();
+      broadcastSettingsSync();
       safeCreateIcons();
-      showToast('Đã cập nhật gói Combo & đồng bộ đơn giá!');
+      showToast('Đã cập nhật gói Combo & đồng bộ các thiết bị!');
     }
 
     function updateNewComboSplitCalc() {
@@ -4374,8 +4823,8 @@
       document.getElementById('new-combo-merged-price').value = '';
       renderSettingsCombosList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã lưu gói Combo mới!');
+      broadcastSettingsSync(true);
+      showToast('Đã lưu gói Combo mới & đồng bộ!');
     }
 
     function deleteComboTemplate(id) {
@@ -4384,8 +4833,8 @@
       ensureProjectComboState();
       renderSettingsCombosList();
       renderProjectComboSection();
-      saveAllState();
-      showToast('Đã xóa gói Combo');
+      broadcastSettingsSync(true);
+      showToast('Đã xóa gói Combo & đồng bộ!');
     }
 
     function savePrintTemplateConfig(openPreviewAfter = false) {
@@ -4400,8 +4849,8 @@
       window.workshopConfig.printShopSignTitle = document.getElementById('print-cfg-shop-sign-title').value.trim() || ('ĐẠI DIỆN ' + window.workshopConfig.name);
       window.workshopConfig.printShopSignSub = document.getElementById('print-cfg-shop-sign-sub').value.trim();
 
-      saveAllState();
-      showToast('Đã lưu nội dung trang in báo giá A4!');
+      broadcastSettingsSync(true);
+      showToast('Đã lưu nội dung trang in báo giá A4 & đồng bộ!');
       if (openPreviewAfter) {
         closeModal('modal-advanced-settings');
         openPrintPreview();
@@ -4426,6 +4875,12 @@
       const code = (c.quoteCode || generateAutoQuoteCode()).trim();
       c.quoteCode = code;
 
+      const deviceNameInput = document.getElementById('current-device-name-input')?.value?.trim();
+      const deviceLabel = deviceNameInput || getCurrentDeviceName();
+      try {
+        if (deviceLabel) localStorage.setItem(DEVICE_NAME_STORAGE_KEY, deviceLabel);
+      } catch (e) {}
+
       const snapshot = JSON.parse(JSON.stringify(window.quoteState));
       const nowIso = new Date().toISOString();
       const existingIdx = window.quoteHistory.findIndex(h => h.quoteCode === code);
@@ -4442,7 +4897,7 @@
         quoterName: (c.quoterName || window.workshopConfig.defaultQuoter || '').trim(),
         quoteDate: c.date || new Date().toISOString().slice(0, 10),
         savedAt: nowIso,
-        updatedByDevice: navigator.userAgent.includes('Mobile') ? 'Điện thoại' : 'Máy tính',
+        updatedByDevice: deviceLabel,
         totalItems: totals.totalItemsCount,
         roomCount: window.quoteState.rooms.filter(r => r.items && r.items.length > 0).length,
         subtotal: totals.subtotal,
@@ -4458,8 +4913,22 @@
         window.quoteHistory.unshift(record);
       }
 
-      saveAllState();
+      try {
+        localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify({
+          settingsLastUpdatedAt: window.settingsLastUpdatedAt,
+          workshopConfig: window.workshopConfig,
+          carcassMaterials: window.carcassMaterials,
+          doorMaterials: window.doorMaterials,
+          accessoryMaterials: window.accessoryMaterials,
+          comboTemplates: window.comboTemplates,
+          catalogItems: window.catalogItems,
+          quoteHistory: window.quoteHistory,
+          quoteState: window.quoteState
+        }));
+      } catch (e) {}
+
       updateHistoryCountIndicators();
+      pushRecordToGoogleOne('upsert', { record });
       if (typeof window.pushQuoteRecordToCloud === 'function') {
         window.pushQuoteRecordToCloud(record);
       }
@@ -4467,7 +4936,7 @@
         renderQuoteHistoryList();
       }
       if (!silent) {
-        showToast(`Đã lưu & đồng bộ báo giá ${code} (${record.customerName})!`);
+        showToast(`Đã lưu báo giá ${code} (${record.customerName}) từ thiết bị "${deviceLabel}"!`);
       }
     }
 
@@ -4481,7 +4950,7 @@
 
       const filtered = window.quoteHistory.filter(h => {
         if (!keyword) return true;
-        const hay = normalizeVietnamese(`${h.quoteCode} ${h.customerName} ${h.customerPhone} ${h.customerAddress} ${h.quoterName}`);
+        const hay = normalizeVietnamese(`${h.quoteCode} ${h.customerName} ${h.customerPhone} ${h.customerAddress} ${h.quoterName} ${h.updatedByDevice || ''}`);
         return hay.includes(keyword);
       });
 
@@ -4489,13 +4958,14 @@
         listEl.innerHTML = `
           <div class="py-10 px-4 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 space-y-2">
             <p class="text-xs sm:text-sm font-semibold text-slate-500">Chưa có báo giá nào trong lịch sử.</p>
-            <p class="text-[11px] text-slate-400">Hệ thống tự động lưu theo Số báo giá khi bạn bấm <b>"Xem trước bản in A4"</b> hoặc <b>"Lưu vào lịch sử"</b>.</p>
+            <p class="text-[11px] text-slate-400">Hệ thống tự động lưu theo Số báo giá kèm tên thiết bị xuất khi bạn nhập liệu, bấm <b>"Xuất Báo Giá"</b> hoặc <b>"Lưu vào lịch sử"</b>.</p>
           </div>
         `;
         return;
       }
 
       listEl.innerHTML = filtered.map(h => {
+        const safeId = escapeJsStr(h.id);
         const isCurrent = h.quoteCode === window.quoteState.customer.quoteCode;
         const dateFormatted = h.quoteDate ? h.quoteDate.split('-').reverse().join('/') : '';
         const savedDateObj = h.savedAt ? new Date(h.savedAt) : null;
@@ -4507,7 +4977,6 @@
           .filter(r => r.items && r.items.length > 0)
           .map(r => `${r.name} (${r.items.length})`)
           .join(', ');
-        const safeHistId = escapeJsStr(h.id);
 
         return `
           <div class="p-3.5 rounded-2xl border ${isCurrent ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'} hover:border-slate-400 transition space-y-2.5">
@@ -4517,12 +4986,12 @@
                   <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-extrabold">${escapeAttr(h.quoteCode)}</span>
                   <span class="font-extrabold text-xs sm:text-sm text-slate-900">${escapeAttr(h.customerName)}</span>
                   ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Đang mở</span>' : ''}
+                  ${h.updatedByDevice ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-[10px] font-bold">💻 Xuất từ: ${escapeAttr(h.updatedByDevice)}</span>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
                   ${h.customerPhone ? `<span>📞 <b>${escapeAttr(h.customerPhone)}</b></span>` : ''}
                   ${h.customerAddress ? `<span>📍 ${escapeAttr(h.customerAddress)}</span>` : ''}
                   ${h.quoterName ? `<span>✍️ Người lập: <b>${escapeAttr(h.quoterName)}</b></span>` : ''}
-                  ${h.updatedByDevice ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${escapeAttr(h.updatedByDevice)}</span>` : ''}
                 </div>
               </div>
 
@@ -4538,15 +5007,15 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="loadQuoteFromHistory('${safeHistId}', true)" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold flex items-center gap-1 transition">
+                <button type="button" onclick="loadQuoteFromHistory('${safeId}', true)" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold flex items-center gap-1 transition">
                   <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                   <span>Xem A4</span>
                 </button>
-                <button type="button" onclick="loadQuoteFromHistory('${safeHistId}', false)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-[11px] font-extrabold flex items-center gap-1 transition">
+                <button type="button" onclick="loadQuoteFromHistory('${safeId}', false)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-[11px] font-extrabold flex items-center gap-1 transition">
                   <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
                   <span>Mở chỉnh sửa</span>
                 </button>
-                <button type="button" onclick="deleteQuoteFromHistory('${safeHistId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                <button type="button" onclick="deleteQuoteFromHistory('${safeId}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -4557,7 +5026,6 @@
 
       safeCreateIcons();
     }
-    window.renderQuoteHistoryList = renderQuoteHistoryList;
 
     function loadQuoteFromHistory(histId, openPrintAfter = false) {
       const record = window.quoteHistory.find(h => h.id === histId);
@@ -4581,8 +5049,11 @@
       window.quoteHistory = window.quoteHistory.filter(h => h.id !== histId);
       saveAllState();
       updateHistoryCountIndicators();
-      if (target && typeof window.deleteQuoteRecordFromCloud === 'function') {
-        window.deleteQuoteRecordFromCloud(target.id);
+      if (target) {
+        pushRecordToGoogleOne('delete', { id: target.id });
+        if (typeof window.deleteQuoteRecordFromCloud === 'function') {
+          window.deleteQuoteRecordFromCloud(target.id);
+        }
       }
       renderQuoteHistoryList();
       showToast('Đã xóa báo giá khỏi lịch sử chung');
@@ -4600,8 +5071,8 @@
       }
 
       renderWorkshopHeaderInfo();
-      saveAllState();
-      showToast('Đã lưu thông tin Xưởng & mật khẩu bảo vệ!');
+      broadcastSettingsSync(true);
+      showToast('Đã lưu thông tin Xưởng & đồng bộ các thiết bị!');
     }
 
     function exportBackupJSON() {
@@ -4649,8 +5120,9 @@
           renderWorkshopHeaderInfo();
           syncCustomerInputsFromState();
           renderAll();
+          broadcastSettingsSync(true);
           closeModal('modal-advanced-settings');
-          showToast('Đã khôi phục dữ liệu từ file JSON thành công!');
+          showToast('Đã khôi phục dữ liệu từ file JSON & đồng bộ!');
         } catch (err) {
           showToast('File JSON không hợp lệ!', 'error');
         }
@@ -4670,12 +5142,13 @@
       window.catalogItems = JSON.parse(JSON.stringify(DEFAULT_CATALOG_ITEMS));
       createNewQuote();
       renderWorkshopHeaderInfo();
+      broadcastSettingsSync(true);
       closeModal('modal-advanced-settings');
-      showToast('Đã khôi phục toàn bộ bảng giá về mặc định của xưởng!');
+      showToast('Đã khôi phục mặc định & đồng bộ toàn bộ thiết bị!');
     }
 
     // =========================================================================
-    // 8. XUẤT BẢN IN A4 NGANG / PDF
+    // 10. XUẤT BẢN IN A4 NGANG / PDF & ĐỒNG BỘ MÁY IN TRÌNH DUYỆT
     // =========================================================================
     function buildPrintableSheetHtml() {
       const c = window.quoteState.customer;
@@ -4767,7 +5240,7 @@
         </div>
 
         <!-- Thông tin khách hàng -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-1 p-2.5 mb-3 rounded-lg border border-slate-300 bg-slate-50/70 text-[11px]">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-1.5 p-2.5 mb-3 rounded-lg border border-slate-300 bg-slate-50/70 text-[11px]">
           <div>Khách hàng: <strong class="uppercase">${escapeAttr(c.name || 'Quý khách hàng')}</strong></div>
           <div>Điện thoại: <strong>${escapeAttr(c.phone || '....................')}</strong></div>
           <div>Địa chỉ công trình: <strong>${escapeAttr(c.address || '........................................')}</strong></div>
@@ -4980,7 +5453,7 @@
     }
 
     // =========================================================================
-    // 9. KHỞI CHẠY AN TOÀN & ĐỒNG BỘ SỰ KIỆN TRÌNH DUYỆT / MÁY IN
+    // 11. KHỞI CHẠY AN TOÀN & ĐỒNG BỘ SỰ KIỆN TRÌNH DUYỆT / MÁY IN
     // =========================================================================
     function runStartupInit() {
       try {
@@ -4990,6 +5463,10 @@
         renderAll();
         syncLayoutForDevice();
         safeCreateIcons();
+        if (window.workshopConfig.googleOneWebhookUrl) {
+          syncHistoryWithGoogleOne(false);
+        }
+        openQuoterEntryGate();
       } catch (err) {
         console.error('Lỗi khởi tạo ứng dụng:', err);
       }
@@ -5030,7 +5507,6 @@
       }
     });
 
-    // Đồng bộ lịch sử tức thì giữa các tab trình duyệt trên cùng thiết bị
     window.addEventListener('storage', (e) => {
       if (e.key === QUOTE_STORAGE_KEY && e.newValue) {
         try {
@@ -5042,12 +5518,23 @@
               renderQuoteHistoryList();
             }
           }
+          if (parsed.workshopConfig || parsed.carcassMaterials || parsed.doorMaterials || parsed.accessoryMaterials || parsed.comboTemplates || parsed.catalogItems) {
+            applyIncomingSyncedSettings({
+              updatedAt: parsed.settingsLastUpdatedAt || new Date().toISOString(),
+              workshopConfig: parsed.workshopConfig,
+              carcassMaterials: parsed.carcassMaterials,
+              doorMaterials: parsed.doorMaterials,
+              accessoryMaterials: parsed.accessoryMaterials,
+              comboTemplates: parsed.comboTemplates,
+              catalogItems: parsed.catalogItems
+            });
+          }
         } catch (err) {}
       }
     });
   </script>
 
-  <!-- ĐỒNG BỘ LỊCH SỬ BÁO GIÁ ĐA NGƯỜI DÙNG THỜI GIAN THỰC -->
+  <!-- ĐỒNG BỘ LỊCH SỬ BÁO GIÁ & CÀI ĐẶT NÂNG CAO ĐA NGƯỜI DÙNG THỜI GIAN THỰC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -5088,7 +5575,8 @@
 
     const saveAllState = window.saveAllState || function () {
       try {
-        localStorage.setItem('A5A_QUICK_QUOTE_HOANTHIEN_V1', JSON.stringify({
+        localStorage.setItem('A5A_QUICK_QUOTE_HOANCHINH_V2', JSON.stringify({
+          settingsLastUpdatedAt: window.settingsLastUpdatedAt,
           workshopConfig: window.workshopConfig,
           carcassMaterials: window.carcassMaterials,
           doorMaterials: window.doorMaterials,
@@ -5104,7 +5592,9 @@
     async function initSharedQuoteHistorySync() {
       try {
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateCloudSyncBadge('local', 'Lưu cục bộ');
+          if (!window.workshopConfig?.googleOneWebhookUrl) {
+            updateCloudSyncBadge('local', 'Lưu nội bộ');
+          }
           return;
         }
         const firebaseConfig = typeof __firebase_config === 'string'
@@ -5126,6 +5616,44 @@
         if (!user) return;
 
         const historyColRef = collection(db, 'artifacts', appId, 'public', 'data', 'quoteHistory');
+        const sharedSettingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sharedSettings', 'globalConfig');
+
+        window.pushSettingsToCloud = async function (settingsPayload) {
+          if (!auth.currentUser || !settingsPayload) return;
+          try {
+            updateCloudSyncBadge('syncing', 'Đang đồng bộ cài đặt...');
+            await setDoc(sharedSettingsDocRef, {
+              ...settingsPayload,
+              payloadJson: JSON.stringify(settingsPayload),
+              updatedByUid: auth.currentUser.uid,
+              syncedAt: new Date().toISOString()
+            });
+            updateCloudSyncBadge('online', `Đồng bộ (${window.quoteHistory.length})`);
+          } catch (err) {
+            console.error('Lỗi đồng bộ cài đặt nâng cao:', err);
+          }
+        };
+
+        onSnapshot(
+          sharedSettingsDocRef,
+          (docSnap) => {
+            if (!docSnap.exists()) return;
+            const data = docSnap.data();
+            if (!data || data.updatedByUid === auth.currentUser?.uid) return;
+            let parsedSettings = data;
+            if (typeof data.payloadJson === 'string') {
+              try {
+                parsedSettings = JSON.parse(data.payloadJson);
+              } catch (e) {}
+            }
+            if (typeof window.applyIncomingSyncedSettings === 'function') {
+              window.applyIncomingSyncedSettings(parsedSettings, parsedSettings.updatedByDevice || 'Thiết bị khác');
+            }
+          },
+          (err) => {
+            console.warn('Lắng nghe đồng bộ cài đặt:', err);
+          }
+        );
 
         window.pushQuoteRecordToCloud = async function (record) {
           if (!auth.currentUser || !record || !record.id) return;
@@ -5142,7 +5670,6 @@
             updateCloudSyncBadge('online', 'Đã đồng bộ');
           } catch (err) {
             console.error('Lỗi đồng bộ lưu báo giá:', err);
-            updateCloudSyncBadge('local', 'Lưu nội bộ');
           }
         };
 
@@ -5185,7 +5712,19 @@
             });
 
             window.quoteHistory = mergeHistoryLists(window.quoteHistory, remoteRecords);
-            saveAllState();
+            try {
+              localStorage.setItem('A5A_QUICK_QUOTE_HOANCHINH_V2', JSON.stringify({
+                settingsLastUpdatedAt: window.settingsLastUpdatedAt,
+                workshopConfig: window.workshopConfig,
+                carcassMaterials: window.carcassMaterials,
+                doorMaterials: window.doorMaterials,
+                accessoryMaterials: window.accessoryMaterials,
+                comboTemplates: window.comboTemplates,
+                catalogItems: window.catalogItems,
+                quoteHistory: window.quoteHistory,
+                quoteState: window.quoteState
+              }));
+            } catch (e) {}
             updateHistoryCountIndicators();
             updateCloudSyncBadge('online', `Đồng bộ (${window.quoteHistory.length})`);
 
@@ -5197,12 +5736,15 @@
           },
           (error) => {
             console.error('Lỗi lắng nghe đồng bộ lịch sử:', error);
-            updateCloudSyncBadge('local', 'Lưu nội bộ');
+            if (!window.workshopConfig?.googleOneWebhookUrl) {
+              updateCloudSyncBadge('local', 'Lưu nội bộ');
+            }
           }
         );
       } catch (err) {
-        console.warn('Khởi tạo đồng bộ đám mây chuyển sang chế độ nội bộ:', err);
-        updateCloudSyncBadge('local', 'Lưu nội bộ');
+        if (!window.workshopConfig?.googleOneWebhookUrl) {
+          updateCloudSyncBadge('local', 'Lưu nội bộ');
+        }
       }
     }
 
