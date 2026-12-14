@@ -1,3 +1,4 @@
+<!-- A5+A · Trang báo giá mới. Một file HTML với liên kết sao lưu Apps Script cố định. -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -5,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="description" content="Phần mềm Báo Giá Nhanh - Xưởng Nội Thất & Nhôm Kính A5+A. Dự toán thi công Nội thất & Nhôm kính chuyên nghiệp, xuất bản in A4 chuẩn xác." />
   <meta name="a5a-mode" content="local" />
-  <meta name="a5a-version" content="8.0" />
+  <meta name="a5a-version" content="8.4.2-single-html-drive" />
   <style>@media(min-width:780px){.a5a-setting-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}} .a5a-template-tab[aria-pressed=true]{background:#18181b;color:#fbbf24;border-color:#18181b}</style>
   <meta name="theme-color" content="#18181b" />
   <title>Báo Giá Nhanh - Xưởng Nội Thất & Nhôm Kính A5+A</title>
@@ -257,7 +258,6 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 lg:pb-10">
-
   <!-- THANH THÔNG TIN ĐƠN VỊ PHÍA TRÊN -->
   <div class="no-print bg-slate-950 text-slate-300 border-b border-slate-800 text-[11px] sm:text-xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
@@ -303,10 +303,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="cloud-sync-badge" title="Trạng thái đồng bộ lịch sử báo giá & bảng giá nhiều người dùng" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[10px] sm:text-xs font-bold text-emerald-800">
+        <button type="button" id="cloud-sync-badge" title="Bấm để kiểm tra Google Drive" aria-label="Kiểm tra Google Drive" onclick="checkDriveConnection()" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[10px] sm:text-xs font-bold text-emerald-800">
           <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="cloud-sync-text" class="hidden sm:inline">Đồng bộ trực tuyến</span>
-        </span>
+          <span id="cloud-sync-text" class="hidden sm:inline">Tự sao lưu Drive khi lưu phiếu</span>
+        </button>
 
         <button type="button" onclick="refreshWebApp()" title="Làm mới giao diện & đồng bộ dữ liệu" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-semibold flex items-center gap-1.5 border border-slate-300 transition">
           <i data-lucide="rotate-cw" class="w-4 h-4 text-sky-700"></i>
@@ -626,15 +626,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
       <div class="p-6 space-y-4">
         <div>
-          <label class="block text-[11px] font-extrabold uppercase text-slate-700 mb-1.5">Họ tên Người báo giá *</label>
+          <label class="block text-[11px] font-extrabold uppercase text-slate-700 mb-1.5" for="gate-quoter-input">Họ tên Người báo giá *</label>
           <input type="text" id="gate-quoter-input" onkeydown="if(event.key==='Enter') confirmQuoterEntryGate()" placeholder="VD: KTS. Nguyễn Duy Sang / NVKD Lan..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-sm font-extrabold text-slate-900 focus:border-slate-900 outline-none" />
           <p id="gate-quoter-error" class="hidden text-[11px] font-bold text-rose-600 mt-1.5">Vui lòng nhập tên người báo giá trước khi vào ứng dụng!</p>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">Tên thiết bị đang sử dụng</label>
-          <input type="text" id="gate-device-input" onkeydown="if(event.key==='Enter') confirmQuoterEntryGate()" placeholder="VD: Máy tính Xưởng A5+A, iPhone..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 focus:bg-white outline-none" />
-          <p class="text-[10.5px] text-slate-500 mt-1">Tự động nhận diện thiết bị & lưu kèm thời gian vào Lịch sử báo giá.</p>
         </div>
 
         <button type="button" onclick="confirmQuoterEntryGate()" class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition">
@@ -666,7 +660,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Đơn vị tính</label>
-            <select id="item-unit" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none">
+            <select id="item-unit" onchange="onModalQuoteUnitChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none">
               <option value="m²">m² (Mét vuông)</option>
               <option value="md">md (Mét dài)</option>
               <option value="bộ">bộ</option>
@@ -733,18 +727,23 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           </div>
 
           <div id="item-alu-formula-hint" class="hidden text-[11px] text-sky-900 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl font-semibold">
-            Công thức Nhôm Kính: <b>Thành tiền = (Giá Nhôm + Giá Kính) × m² + Giá Phụ kiện</b>
+            Thành tiền = khối lượng × đơn giá nhôm kính + số bộ phụ kiện × giá phụ kiện/bộ.
+            <label class="block mt-1">Số bộ phụ kiện
+              <input id="item-acc-qty" type="number" min="0" max="1000000" step="any" value="1" oninput="recalcModalTotal()" class="px-2 py-1 w-20 border rounded-lg">
+            </label>
           </div>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="item-dimensions-caption" class="text-xs font-extrabold uppercase text-slate-800">Kích thước (mét) & Khối lượng</span>
-            <select id="item-calc-mode" onchange="recalcModalQty()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-xs font-bold text-slate-800">
+            <select id="item-calc-mode" onchange="onModalQuoteModeChange()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-xs font-bold text-slate-800">
               <option value="DxC">Công thức: Dài × Cao (m²)</option>
               <option value="DxR">Công thức: Dài × Rộng (m²)</option>
               <option value="D">Công thức: Theo Dài (md)</option>
               <option value="MANUAL">Nhập trực tiếp khối lượng</option>
+              <option value="MANUAL_MD" hidden disabled>Nhập mét dài (md)</option>
+              <option value="SET" hidden disabled>Theo bộ</option>
             </select>
           </div>
 
@@ -782,7 +781,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div class="bg-white p-2.5 rounded-xl border-2 border-slate-900">
-              <label class="block text-[10px] font-extrabold uppercase text-slate-600">Khối lượng / Số lượng (Điền trực tiếp)</label>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600" id="item-qty-caption">Khối lượng / Số lượng (Điền trực tiếp)</label>
               <input type="number" step="0.01" inputmode="decimal" id="item-qty" oninput="refreshAccessoryFormPicks('item'); recalcModalTotal()" class="w-full text-2xl font-extrabold text-slate-900 outline-none mt-0.5" value="1" /><div id="item-accessory-wrap-qty" class="hidden"><select id="item-accessory-pick-qty" aria-label="Chọn nhanh số lượng" onchange="pickAccessoryForm('item','qty',this)" class="w-full border border-slate-300 rounded-lg bg-white px-2 py-1 text-xs"></select></div>
             </div>
             <div class="bg-slate-900 text-white p-2.5 rounded-xl flex flex-col justify-center">
@@ -972,7 +971,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
    <div id="material-extra-list-loose" class="space-y-1.5 max-h-72 overflow-y-auto" aria-live="polite"></div>
  </section></div></section>
         <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950">
-          <b>Công thức tính hệ Nhôm Kính:</b> Thành tiền = <b>(Đơn giá Nhôm/m² + Đơn giá Kính/m²) × m² + Đơn giá Phụ kiện (bộ)</b>.
+          <b>Công thức tính hệ Nhôm Kính:</b> Thành tiền = <b>Đơn giá nhôm kính × khối lượng + đơn giá phụ kiện/bộ × số bộ phụ kiện</b>.
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
@@ -1241,13 +1240,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
         <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
           <h4 class="font-extrabold text-xs uppercase text-slate-800">Sao lưu & Khôi phục dữ liệu Bảng giá (JSON)</h4>
-          <p class="text-xs text-slate-500">Xuất toàn bộ bảng giá vật liệu, hạng mục mẫu và phiếu báo giá hiện tại ra file JSON để lưu trữ hoặc chuyển sang máy khác.</p>
+          <p id="backup-mode-help" class="text-xs text-slate-500">Drive đã được gắn sẵn. Khi bấm lưu, web giữ bản trên máy và tự sao lưu lên Drive. Nếu mất mạng, phiếu chờ được tự gửi lại.</p>
+          <div class="p-3 rounded-xl bg-emerald-50 text-xs space-y-2">
+            <button type="button" onclick="flushDriveBackups(true)" class="px-3 py-2 font-bold rounded-lg bg-white border border-emerald-300">Gửi lại phiếu chờ</button>
+          </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>Tải file sao lưu JSON</span>
             </button>
-            <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-slate-300">
+            <label id="backup-local-restore" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-slate-300">
               <i data-lucide="upload" class="w-4 h-4"></i>
               <span>Khôi phục từ file JSON</span>
               <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
@@ -1264,7 +1266,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       <div class="px-4 sm:px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
         <div class="text-[11px] text-slate-600 flex items-center gap-1.5">
           <i data-lucide="radio" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-          <span>Sau khi sửa vật liệu, đơn giá, mẫu in hoặc thông tin xưởng, bấm <b>Lưu & Đồng bộ</b> để đẩy cập nhật tới mọi thiết bị đang mở app.</span>
+          <span>Sau khi sửa vật liệu, đơn giá, mẫu in hoặc thông tin xưởng, bấm <b>Lưu & Đồng bộ</b> để lưu cấu hình. Đồng bộ nhiều máy chỉ có ở chế độ có tài khoản.</span>
         </div>
         <div class="flex items-center justify-end gap-2 shrink-0">
           <button type="button" onclick="closeModal('modal-advanced-settings')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
@@ -1272,7 +1274,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           </button>
           <button type="button" onclick="saveAndBroadcastAllAdvancedSettings()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow transition">
             <i data-lucide="save" class="w-4 h-4"></i>
-            <span>Lưu & Đồng bộ cho tất cả</span>
+            <span>Lưu cài đặt</span>
           </button>
         </div>
       </div>
@@ -1327,7 +1329,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     const QUOTE_STORAGE_KEY = 'A5A_QUICK_QUOTE_V7_1_LOCAL';
     const DEVICE_NAME_STORAGE_KEY = 'A5A_CURRENT_DEVICE_NAME_V7_1';
     const SESSION_QUOTER_STORAGE_KEY = 'A5A_ACTIVE_QUOTER_V7_1';
-    const SHARED_MODE = document.querySelector('meta[name="a5a-mode"]').content === 'shared';
+    const SHARED_MODE = false; // Bản này chỉ có kho tại máy và sao lưu qua link cố định.
     let currentAccount = null;
     let saveInFlight = false;
     let sharedSettingsVersion = 0;
@@ -1803,7 +1805,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       } catch (e) {}
 
       if (quoterInput) {
-        quoterInput.value = rememberedQuoter || window.quoteState?.customer?.quoterName || '';
+        quoterInput.value = rememberedQuoter;
       }
       if (deviceInput) {
         deviceInput.value = getCurrentDeviceName();
@@ -1825,7 +1827,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const deviceInput = document.getElementById('gate-device-input');
       const errEl = document.getElementById('gate-quoter-error');
       const quoterName = (quoterInput?.value || '').trim();
-      const deviceName = (deviceInput?.value || '').trim() || detectDefaultDeviceName();
+      const deviceName = (deviceInput?.value || '').trim() || getCurrentDeviceName();
 
       if (!quoterName) {
         if (errEl) errEl.classList.remove('hidden');
@@ -1845,6 +1847,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
       if (SHARED_MODE) syncQuoteHistory(false);
       writeStorageSilently(true);
+      beginQuoteDriveBackup();
       showToast(`Xin chào ${quoterName}!`);
     }
 
@@ -2009,10 +2012,51 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
     const workspaceSettingsKeys = ['workshopConfig','carcassMaterials','doorMaterials','accessoryMaterials','comboTemplates','catalogItems'];
 
+    let driveDraftVersion=0, driveDraftReady=false, driveDraftBlocked=false, driveDraftSaving=false;
+    let driveDraftQueue=null, driveDraftTimer=0, driveDraftCommitted='';
+    function draftBadge(text) {
+      const badge=document.getElementById('save-status-badge');
+      if(badge)badge.textContent=text;
+    }
+    function enqueueDriveDraft() {
+      if(!driveDraftReady||driveDraftBlocked)return;
+      const raw=JSON.stringify(window.quoteState);
+      if(raw===driveDraftCommitted&&!driveDraftSaving){driveDraftQueue=null;return;}
+      driveDraftQueue=raw;
+      draftBadge('Chưa đồng bộ nháp');
+      clearTimeout(driveDraftTimer);
+      driveDraftTimer=setTimeout(flushDriveDraft,5000);
+    }
+    async function flushDriveDraft() {
+      if(driveDraftSaving||driveDraftBlocked||!driveDraftQueue)return;
+      driveDraftSaving=true;
+      try{
+        while(driveDraftQueue) {
+          const raw=driveDraftQueue;driveDraftQueue=null;
+          if(raw===driveDraftCommitted)continue;
+          try {
+            const data=await sharedRequest('/api/draft','PUT',{version:driveDraftVersion,snapshot:JSON.parse(raw)});
+            driveDraftVersion=data.version;driveDraftCommitted=raw;
+          }catch(err){
+            driveDraftQueue=driveDraftQueue||raw;
+            if(err.status===409)driveDraftBlocked=true;
+            draftBadge(driveDraftBlocked?'Nháp đã đổi ở máy khác':'Chưa lưu được nháp');
+            return;
+          }
+        }
+        draftBadge('Đã lưu nháp trên Drive');
+      }finally{driveDraftSaving=false;}
+    }
+
+    window.addEventListener('online',()=>flushDriveDraft());
+    window.addEventListener('beforeunload',e=>{
+      if(driveDraftReady && (driveDraftQueue||driveDraftSaving||driveAutoBackupPromise)){e.preventDefault();e.returnValue='';}
+    });
+
     function writeStorageSilently(updateBadgeTime = false, commit = {}) {
       try {
         if (SHARED_MODE) {
-          if (currentAccount) sessionStorage.setItem(QUOTE_STORAGE_KEY + ':' + currentAccount.username, JSON.stringify(window.quoteState));
+          if (currentAccount) enqueueDriveDraft();
           return true;
         }
         const disk = readLocalWorkspace();
@@ -2030,7 +2074,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           const badge = document.getElementById('save-status-badge');
           if (badge) {
             const now = new Date();
-            badge.textContent = `Đã lưu nháp ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            badge.textContent = `Nháp trên máy · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
           }
         }
         return true;
@@ -2151,68 +2195,130 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     // =========================================================================
     // 4. KẾT NỐI GOOGLE ONE (GOOGLE DRIVE / APPS SCRIPT)
     // =========================================================================
-    function toggleGoogleScriptGuide() {
-      const box = document.getElementById('google-script-guide-box');
-      if (box) box.classList.toggle('hidden');
-    }
+    // Chỉ các phiếu đã bấm Lưu mới được sao lưu. Không gửi bản nháp hoặc thiết lập.
+    const A5A_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7Rt8FVLoF_kI0mfXWF0LHJY_8j3cO8OX7g3mqhB_zM2ax2hlaCb24cgKVwtpjeSHZAg/exec';
+    let driveBackupRunning=false, driveProbeRunning=false;
 
-    function copyGoogleAppsScriptCode() {
-      const codeEl = document.getElementById('google-apps-script-code');
-      if (!codeEl) return;
-      const ta = document.createElement('textarea');
-      ta.value = codeEl.textContent;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
+    async function requestQuoteDrive(options={}) {
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),25000);
       try {
-        document.execCommand('copy');
-        showToast('Đã sao chép mã Google Apps Script!');
-      } catch (e) {
-        showToast('Không thể sao chép tự động!', 'error');
-      }
-      document.body.removeChild(ta);
+        const response=await fetch(A5A_APPS_SCRIPT_URL,{cache:'no-store',...options,signal:controller.signal});
+        if(!response.ok)throw new Error('Google Drive HTTP '+response.status);
+        return await response.json();
+      } finally { clearTimeout(timer); }
     }
 
-    function saveGoogleOneWebhookUrl() {}
+    async function readQuoteDriveHistory() {
+      const data=await requestQuoteDrive();
+      const rows=Array.isArray(data)?data:data?.history;
+      if(!Array.isArray(rows))throw new Error('Drive trả về dữ liệu không đúng định dạng.');
+      return rows;
+    }
 
-    async function pushRecordToGoogleOne() {}
+    async function checkDriveConnection(showNotice=true) {
+      if(typeof showNotice!=='boolean')showNotice=true;
+      if(driveBackupRunning||driveProbeRunning)return;
+      driveProbeRunning=true;
+      updateCloudSyncBadge('syncing','Đang kiểm tra Drive…');
+      try {
+        await readQuoteDriveHistory();
+        if(!driveBackupRunning){
+          updateCloudSyncBadge('online','Drive sẵn sàng · Sao lưu khi lưu phiếu');
+          if(showNotice)showToast('Drive sẵn sàng. Web tự sao lưu phiếu khi bấm Lưu.');
+        }
+      }catch{
+        if(!driveBackupRunning){
+          updateCloudSyncBadge('local','Chưa kết nối được Drive');
+          if(showNotice)showToast('Chưa kiểm tra được kết nối Drive. Dữ liệu trên máy vẫn giữ nguyên.','error');
+        }
+      }finally{driveProbeRunning=false;}
+    }
 
-    async function syncQuoteHistory(showNotify = false) {
-      if (!SHARED_MODE) {
-        try {
-          const data=readLocalWorkspace();
-          if (Array.isArray(data.quoteHistory)) window.quoteHistory=data.quoteHistory;
-          updateHistoryCountIndicators();
-          renderQuoteHistoryList();
-          updateCloudSyncBadge('local', 'Lưu trên máy này');
-          if (showNotify) showToast('Đã tải lại lịch sử trên máy này.');
-        } catch { if (showNotify) showToast('Không đọc được lịch sử trên máy này.','error'); }
+    function markQuoteBackupState(record,status){
+      const disk=readLocalWorkspace();
+      if(!Array.isArray(disk.quoteHistory))return false;
+      const pos=disk.quoteHistory.findIndex(r=>r.id===record.id&&r.savedAt===record.savedAt&&r.driveBackupState==='pending');
+      if(pos<0)return false;
+      if(status==='conflict')disk.quoteHistory[pos].driveBackupState='conflict';
+      else delete disk.quoteHistory[pos].driveBackupState;
+      localStorage.setItem(QUOTE_STORAGE_KEY,JSON.stringify(disk));
+      window.quoteHistory=disk.quoteHistory;
+      return true;
+    }
+
+    async function flushDriveBackups(notify=false){
+      if(driveBackupRunning)return;
+      if(navigator.onLine===false){
+        if(notify){updateCloudSyncBadge('local','Phiếu chờ sao lưu Drive');showToast('Đã lưu phiếu trên máy. Có mạng, web sẽ tự gửi lại.');}
         return;
       }
-      try {
-        const data = await sharedRequest('/api/quotes');
-        window.quoteHistory = data.records;
-        updateHistoryCountIndicators();
-        renderQuoteHistoryList();
-        updateCloudSyncBadge('online', 'Lịch sử theo tài khoản');
-      } catch (err) {
-        updateCloudSyncBadge('local', 'Chưa tải được lịch sử');
-        if (showNotify) showToast(err.message, 'error');
+      driveBackupRunning=true;
+      let saved=0,failed=false,conflicted=false;
+      try{
+        const execute=async()=>{
+          const rows=readLocalWorkspace().quoteHistory||[];
+          const pending=rows.filter(r=>r.driveBackupState==='pending').slice().reverse();
+          if(!pending.length){conflicted=rows.some(r=>r.driveBackupState==='conflict');return;}
+          updateCloudSyncBadge('syncing','Đang sao lưu Drive…');
+          let remote=await readQuoteDriveHistory();
+          for(const record of pending){
+            const current=(readLocalWorkspace().quoteHistory||[]).find(r=>r.id===record.id);
+            if(current?.savedAt!==record.savedAt||current?.driveBackupState!=='pending')continue;
+            const match=remote.find(r=>r?.id===record.id&&r?.savedAt===record.savedAt);
+            if(!match){
+              const remoteCopy=remote.find(r=>r?.id===record.id);
+              if(remoteCopy&&(Number(remoteCopy.version||0)>=Number(record.version||0)||Date.parse(remoteCopy.savedAt)>=Date.parse(record.savedAt))){
+                markQuoteBackupState(record,'conflict');
+                conflicted=true;
+                continue;
+              }
+              const {driveBackupState,...payload}=record;
+              const result=await requestQuoteDrive({method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'upsert',record:payload})});
+              if(result?.success===false||result?.ok===false)throw new Error('Drive từ chối lưu phiếu.');
+              remote=await readQuoteDriveHistory();
+              if(!remote.some(r=>r?.id===record.id&&r?.savedAt===record.savedAt))throw new Error('Drive chưa xác nhận phiếu.');
+            }
+            if(markQuoteBackupState(record,'saved'))saved++;
+          }
+          conflicted ||= (readLocalWorkspace().quoteHistory||[]).some(r=>r.driveBackupState==='conflict');
+        };
+        if(navigator.locks)await navigator.locks.request('A5A_QUOTE_DRIVE_UPLOAD',execute);
+        else await execute();
+      }catch{failed=true;}
+      finally{
+        driveBackupRunning=false;
+        if(failed){
+          updateCloudSyncBadge('local','Phiếu chờ sao lưu Drive');
+          if(notify)showToast('Phiếu đã lưu trên máy. Web sẽ thử gửi lại lên Drive khi có kết nối.','error');
+        }else if(conflicted){
+          updateCloudSyncBadge('local','Có phiếu cần kiểm tra trên Drive');
+          if(notify)showToast('Drive đã có phiên bản khác. Web không ghi đè; bản trên máy vẫn giữ nguyên.','error');
+        }else if(saved){
+          updateCloudSyncBadge('online','Đã sao lưu Drive');
+          showToast(saved===1?'Đã sao lưu báo giá lên Google Drive.':'Đã sao lưu '+saved+' báo giá lên Google Drive.');
+        }
       }
     }
 
-    async function sharedRequest(path, method = 'GET', body) {
-      const response = await fetch(path, {
-        method, credentials:'same-origin', cache:'no-store',
-        headers:{'Content-Type':'application/json','X-A5A-Request':'1'},
-        ...(body === undefined ? {} : {body:JSON.stringify(body)})
-      });
-      if (response.status === 401) { location.assign('/login'); throw new Error('Phiên đăng nhập đã hết.'); }
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Không kết nối được máy chủ.');
-      return data;
+    async function syncQuoteHistory(showNotify=false){
+      try{
+        const data=readLocalWorkspace();
+        if(Array.isArray(data.quoteHistory))window.quoteHistory=data.quoteHistory;
+        updateHistoryCountIndicators();renderQuoteHistoryList();
+        if(showNotify)showToast('Đã tải lại lịch sử trên máy.');
+      }catch{if(showNotify)showToast('Không đọc được lịch sử trên máy.','error');}
     }
+
+    function beginQuoteDriveBackup(){
+      let hasPending=false;
+      try{hasPending=(readLocalWorkspace().quoteHistory||[]).some(r=>r.driveBackupState==='pending');}catch{}
+      if(hasPending)void flushDriveBackups();
+      else void checkDriveConnection(false);
+    }
+    window.addEventListener('online',()=>void flushDriveBackups());
+    setInterval(()=>{if(document.visibilityState==='visible')void flushDriveBackups();},45000);
+
 
     // =========================================================================
     // 5. LOGIC PHÂN LOẠI HẠNG MỤC, VẬT LIỆU & PHÒNG THI CÔNG
@@ -3470,10 +3576,26 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       showToast(targetSplit ? 'Đã chuyển cả phòng sang chế độ Tách chi tiết vật liệu' : 'Đã chuyển cả phòng sang chế độ Gộp đơn giá');
     }
 
+    function aluAccessoryQty(item) {
+      return item.accQty==null || item.accQty==='' ? 1 : normalizedNumber(item.accQty,1e6);
+    }
+
+    function aluQuoteUnit(mode) {
+      return mode==='SET' ? 'bộ' : mode==='D' || mode==='MANUAL_MD' ? 'md' : 'm²';
+    }
+
+    function aluDisplayMode(item) {
+      if (item.calcMode==='SET' || (item.calcMode==='MANUAL' && item.unit==='bộ')) return 'SET';
+      if (item.calcMode==='MANUAL' && item.unit==='md') return 'MANUAL_MD';
+      return item.calcMode || 'DxC';
+    }
+
+    function autoQtyMode(mode) { return ['DxC','DxR','D'].includes(mode); }
+
     function calculateItemLineTotal(item, room = null) {
       const qty = normalizedNumber(item.qty,1e6);
       const unitPrice = normalizedNumber(item.unitPrice,1e9);
-      return Math.round((isAccessoryLine(item,room) ? accessoryNetPrice(item) : unitPrice) * qty + (isAluminumItem(item, room) ? normalizedNumber(item.accPrice,1e9) : 0));
+      return Math.round((isAccessoryLine(item,room) ? accessoryNetPrice(item) : unitPrice) * qty + (isAluminumItem(item, room) ? normalizedNumber(item.accPrice,1e9)*aluAccessoryQty(item) : 0));
     }
 
     function renderActiveRoomItems() {
@@ -3649,12 +3771,15 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
               <div>
                 <div class="flex items-center justify-between mb-0.5">
-                  <label class="text-[10px] font-extrabold text-slate-700 uppercase">${item.interiorExtraGroup ? (item.unit==='md' ? 'Chiều dài' : 'Số lượng') : 'KL'} (${escapeAttr(item.unit)})</label>
-                  ${item.interiorExtraGroup ? '' : `<select onchange="onInlineItemCalcModeChange('${safeItemId}', this.value)" class="text-[9px] font-bold bg-transparent text-amber-700 outline-none">
+                  <label class="text-[10px] font-extrabold text-slate-700 uppercase">${item.interiorExtraGroup ? (item.unit==='md' ? 'Chiều dài' : 'Số lượng') : (isAlu && item.unit==='bộ' ? 'Số lượng' : 'KL')} (${escapeAttr(item.unit)})</label>
+                  ${item.interiorExtraGroup ? '' : `<select aria-label="Cách tính khối lượng" onchange="onInlineItemCalcModeChange('${safeItemId}', this.value)" class="text-[9px] font-bold bg-transparent text-amber-700 outline-none">
                     <option value="DxC" ${item.calcMode === 'DxC' ? 'selected' : ''}>D×C</option>
                     <option value="DxR" ${item.calcMode === 'DxR' ? 'selected' : ''}>D×R</option>
                     <option value="D" ${item.calcMode === 'D' ? 'selected' : ''}>Dài</option>
-                    <option value="MANUAL" ${item.calcMode === 'MANUAL' ? 'selected' : ''}>Tay</option>
+                    ${isAlu ? `<option value="SET" ${aluDisplayMode(item)==='SET'?'selected':''}>Theo bộ</option>
+                    <option value="MANUAL" ${aluDisplayMode(item)==='MANUAL'?'selected':''}>Nhập m²</option>
+                    <option value="MANUAL_MD" ${aluDisplayMode(item)==='MANUAL_MD'?'selected':''}>Nhập md</option>` :
+                      `<option value="MANUAL" ${item.calcMode==='MANUAL'?'selected':''}>Nhập trực tiếp</option>`}
                   </select>`}
                 </div>
                 <input type="number" step="0.01" inputmode="decimal" id="inline-qty-${domItemId}" value="${item.qty || 0}"
@@ -3664,7 +3789,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
               </div>
 
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">${isAlu ? 'Nhôm+Kính/m²' : isAcc ? 'Giá bán' : 'Đơn giá'}</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">${isAlu ? 'Nhôm + kính / '+escapeAttr(item.unit || 'm²') : isAcc ? 'Giá bán' : 'Đơn giá'}</label>
                 <input type="text" inputmode="numeric" id="inline-price-${domItemId}" value="${formatPriceNumber(item.unitPrice || 0)}"
                   oninput="onInlineItemPriceChange('${safeItemId}', this)"
                   class="w-full px-2 py-1.5 rounded-lg border ${isLocked ? 'border-amber-400 bg-amber-50/50' : 'border-slate-300 bg-white'} text-xs sm:text-sm font-extrabold text-amber-700 text-right outline-none focus:ring-2 focus:ring-amber-500" />
@@ -3672,10 +3797,14 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
               ${isAlu ? `
                 <div>
-                  <label class="block text-[10px] font-bold text-sky-800 uppercase mb-0.5">Phụ kiện</label>
+                  <label class="block text-[10px] font-bold text-sky-800 uppercase mb-0.5">Phụ kiện / bộ</label>
                   <input type="text" inputmode="numeric" id="inline-acc-${domItemId}" value="${formatPriceNumber(item.accPrice || 0)}"
                     oninput="onInlineItemAccPriceChange('${safeItemId}', this)"
                     class="w-full px-2 py-1.5 rounded-lg border border-sky-300 bg-white text-xs sm:text-sm font-extrabold text-sky-800 text-right outline-none focus:ring-2 focus:ring-sky-500" />
+                  <label class="block text-[10px] font-bold text-sky-800 mt-1">Số bộ phụ kiện
+                    <input type="number" min="0" max="1000000" step="any" inputmode="decimal" value="${aluAccessoryQty(item)}"
+                      oninput="onInlineAluAccQtyChange('${safeItemId}',this.value)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-right" />
+                  </label>
                 </div>
               ` : ''}
 
@@ -3802,7 +3931,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const item = room?.items.find(i => i.id === itemId);
       if (!item) return;
       item[dimKey] = parseFloat(val) || 0;
-      if (item.calcMode !== 'MANUAL') {
+      if (autoQtyMode(item.calcMode) && !(room.domain==='aluminum' && item.unit==='bộ')) {
         item.qty = calculateItemAutoQty(item);
         const qtyInput = document.getElementById('inline-qty-' + itemId);
         if (qtyInput) qtyInput.value = item.qty;
@@ -3817,8 +3946,17 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const room = getActiveRoom();
       const item = room?.items.find(i => i.id === itemId);
       if (!item) return;
+      if (room.domain==='aluminum') {
+        const oldMode=aluDisplayMode(item);
+        item.calcMode=mode;
+        item.unit=aluQuoteUnit(mode);
+        if (mode==='SET' && oldMode!=='SET') item.qty=1;
+        if (autoQtyMode(mode)) item.qty=calculateItemAutoQty(item);
+        renderAll();
+        return;
+      }
       item.calcMode = mode;
-      if (mode !== 'MANUAL') {
+      if (autoQtyMode(mode)) {
         item.qty = calculateItemAutoQty(item);
         const qtyInput = document.getElementById('inline-qty-' + itemId);
         if (qtyInput) qtyInput.value = item.qty;
@@ -3852,6 +3990,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       if (totalEl) totalEl.textContent = formatVND(calculateItemLineTotal(item, room));
       renderSummaryPanel();
       saveAllState();
+    }
+
+    function onInlineAluAccQtyChange(itemId,value) {
+      const room=getActiveRoom();
+      const item=room?.items.find(i=>i.id===itemId);
+      if (!item || room.domain!=='aluminum') return;
+      item.accQty=normalizedNumber(value,1e6);
+      const totalEl=document.getElementById('inline-total-'+itemId);
+      if(totalEl)totalEl.textContent=formatVND(calculateItemLineTotal(item,room));
+      renderSummaryPanel();saveAllState();
     }
 
     function onInlineItemAccPriceChange(itemId, inputEl) {
@@ -3988,6 +4136,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const targetDom = room?.domain || window.quoteState.activeRoomDomain || 'interior';
       const isAlu = targetDom === 'aluminum';
       modalItemIsAluminum = isAlu;
+      document.getElementById('item-qty-caption').textContent='Khối lượng / Số lượng (Điền trực tiếp)';
       const editTarget = itemId ? room?.items.find(i=>i.id===itemId) : null;
       modalInteriorExtraGroup = editTarget?.interiorExtraGroup || extraGroup;
       modalItemIsAccessory = !modalInteriorExtraGroup && (isAccessoryRoom(room) || isAccessoryLine(editTarget,room));
@@ -4068,7 +4217,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         document.getElementById('item-door-price').value = formatPriceNumber(item.doorPrice || 0);
         document.getElementById('item-acc-spec').value = item.accSpec || '';
         document.getElementById('item-acc-price').value = formatPriceNumber(item.accPrice ?? 0);
-        document.getElementById('item-calc-mode').value = item.calcMode || 'DxC';
+        document.getElementById('item-calc-mode').value = isAlu ? aluDisplayMode(item) : (item.calcMode || 'DxC');
         document.getElementById('item-l').value = item.l || '';
         document.getElementById('item-w').value = item.w || '';
         document.getElementById('item-h').value = item.h || '';
@@ -4103,7 +4252,12 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       for (const option of document.getElementById('item-unit').options) {
         option.disabled=!!modalInteriorExtraGroup && option.value!==editTarget?.unit && !(modalInteriorExtraGroup==='led' ? ['bộ','md'] : ['bộ','cái','md']).includes(option.value);
       }
-      document.getElementById('item-calc-mode').classList.toggle('hidden',!!modalInteriorExtraGroup);
+      const calc=document.getElementById('item-calc-mode');
+      calc.classList.toggle('hidden',!!modalInteriorExtraGroup);
+      for(const option of calc.options) if(['SET','MANUAL_MD'].includes(option.value))option.hidden=option.disabled=!isAlu;
+      calc.querySelector('[value="MANUAL"]').textContent=isAlu?'Nhập diện tích (m²)':'Nhập trực tiếp khối lượng';
+      document.getElementById('item-acc-qty').value=isAlu ? aluAccessoryQty(editTarget || {}) : 1;
+      refreshAluModalLabels();
       document.getElementById('item-dimensions-grid').classList.toggle('hidden',modalInteriorExtraGroup==='led');
       document.getElementById('item-dimensions-caption').textContent=modalInteriorExtraGroup==='led'?'Số lượng (bộ) hoặc chiều dài cần báo giá (md)':modalInteriorExtraGroup==='loose'?'Kích thước (mét) & số lượng':'Kích thước (mét) & Khối lượng';
       const p1 = matchedItemMaterial(domCarcassList,presetSource,'part1');
@@ -4223,7 +4377,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const sumEl = document.getElementById('item-split-sum-display');
       if (sumEl) {
         sumEl.textContent = modalItemIsAluminum
-          ? `${formatVND(m2Sum)}/m² + PK ${formatVND(ap)}`
+          ? `${formatVND(m2Sum)}/${document.getElementById('item-unit').value} + PK ${formatVND(ap)}/bộ`
           : formatVND(m2Sum);
       }
       recalcModalTotal();
@@ -4237,6 +4391,39 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       }
     }
 
+    function refreshAluModalLabels(){
+      if(!modalItemIsAluminum)return;
+      const unit=document.getElementById('item-unit').value || 'm²';
+      document.getElementById('item-price-label').textContent='Đơn giá nhôm kính (VNĐ / '+unit+')';
+      document.getElementById('item-qty-caption').textContent=unit==='bộ'?'Số lượng (bộ)':'Khối lượng ('+unit+')';
+      document.getElementById('item-split-label-1').textContent='1. Hệ Nhôm / '+unit;
+      document.getElementById('item-split-label-2').textContent='2. Loại Kính / '+unit;
+    }
+
+    function onModalQuoteModeChange() {
+      if(modalItemIsAluminum) {
+        const mode=document.getElementById('item-calc-mode').value;
+        const unit=document.getElementById('item-unit');
+        if(mode==='SET'&&unit.value!=='bộ')document.getElementById('item-qty').value=1;
+        unit.value=aluQuoteUnit(mode);
+        refreshAluModalLabels();
+      }
+      recalcModalQty();
+    }
+
+    function onModalQuoteUnitChange(){
+      if(!modalItemIsAluminum)return;
+      const select=document.getElementById('item-unit');
+      const mode=document.getElementById('item-calc-mode');
+      if(!['m²','bộ','md'].includes(select.value)){select.value=aluQuoteUnit(mode.value);return;}
+      if(select.value==='bộ'){
+        if(mode.value!=='SET')document.getElementById('item-qty').value=1;
+        mode.value='SET';
+      }else if(select.value==='md')mode.value='MANUAL_MD';
+      else mode.value='MANUAL';
+      refreshAluModalLabels();recalcModalQty();
+    }
+
     function recalcModalQty() {
       const mode = document.getElementById('item-calc-mode').value;
       const l = parseFloat(document.getElementById('item-l').value) || 0;
@@ -4248,14 +4435,14 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       else if (mode === 'DxR') qty = Number((l * w).toFixed(3));
       else if (mode === 'D') qty = Number(l.toFixed(3));
 
-      if (mode !== 'MANUAL') {
+      if (autoQtyMode(mode)) {
         document.getElementById('item-qty').value = qty;
       }
       recalcModalTotal();
     }
 
     function recalcModalTotal() {
-      const qty = parseFloat(document.getElementById('item-qty')?.value) || 0;
+      const qty = normalizedNumber(document.getElementById('item-qty')?.value,1e6);
       let total = 0;
       if (modalItemIsAccessory) {
         const input = document.getElementById('item-accessory-discount');
@@ -4269,11 +4456,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         const cp = parseFormattedPrice(document.getElementById('item-carcass-price')?.value);
         const dp = parseFormattedPrice(document.getElementById('item-door-price')?.value);
         const ap = modalItemIsAluminum ? parseFormattedPrice(document.getElementById('item-acc-price')?.value) : 0;
-        total = (cp + dp) * qty + ap;
+        total = Math.round((cp + dp) * qty + ap*normalizedNumber(document.getElementById('item-acc-qty').value,1e6));
       } else {
         const price = parseFormattedPrice(document.getElementById('item-unit-price')?.value);
         const ap = modalItemIsAluminum ? parseFormattedPrice(document.getElementById('item-acc-price')?.value) : 0;
-        total = price * qty + ap;
+        total = Math.round(price * qty + ap*normalizedNumber(document.getElementById('item-acc-qty').value,1e6));
       }
       const prevEl = document.getElementById('item-modal-total-preview');
       if (prevEl) prevEl.textContent = formatVND(total);
@@ -4321,6 +4508,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         doorPrice,
         accSpec,
         accPrice,
+        ...(isAlu ? {accQty:normalizedNumber(document.getElementById('item-acc-qty').value,1e6)} : {}),
         calcMode: modalInteriorExtraGroup ? 'MANUAL' : document.getElementById('item-calc-mode').value,
         l: parseFloat(document.getElementById('item-l').value) || 0,
         w: parseFloat(document.getElementById('item-w').value) || 0,
@@ -4556,7 +4744,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     function lockAndCloseAdvancedSettings() {
       window.isSettingsUnlocked = false;
       closeModal('modal-advanced-settings');
-      showToast('Đã khóa lại Cài đặt nâng cao');
+      showToast('Đã đóng Cài đặt nâng cao');
     }
 
     function switchSettingsTab(tab) {
@@ -4587,7 +4775,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         populateCatalogMaterialPresets();
         renderSettingsCatalogList();
       }
-      if (validTab === 'history') renderQuoteHistoryList();
+      if (validTab === 'history') { renderQuoteHistoryList(); if (SHARED_MODE) syncQuoteHistory(); }
       if (validTab === 'print-tpl') {
         const cfg = window.workshopConfig || DEFAULT_WORKSHOP_CONFIG;
         const setVal = (id, val) => {
@@ -4604,6 +4792,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         setVal('print-cfg-shop-sign-sub', cfg.printShopSignSub ?? DEFAULT_WORKSHOP_CONFIG.printShopSignSub);
       }
       if (validTab === 'backup') {
+        if (SHARED_MODE) {
+          document.getElementById('backup-local-restore').classList.add('hidden');
+          document.getElementById('backup-mode-help').textContent='Tải toàn bộ lịch sử và cấu hình từ Google Drive. Bản tải không gồm nháp riêng của nhân viên.';
+          refreshBackupFolderStatus();
+        }
         const cfg = window.workshopConfig || DEFAULT_WORKSHOP_CONFIG;
         const setVal = (id, val) => {
           const el = document.getElementById(id);
@@ -5467,7 +5660,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           const quoteCode = (c.quoteCode || generateAutoQuoteCode()).trim() || generateAutoQuoteCode();
           if (current.some(h => h.id !== id && String(h.quoteCode).trim().toUpperCase() === quoteCode.toUpperCase())) throw new Error('Mã phiếu đã dùng. Hãy tạo mã khác.');
           snapshot.customer.quoteCode = quoteCode;
-          record = {id,quoteCode,version:(state.recordVersion || 0)+1,
+          record = {id,quoteCode,version:(state.recordVersion || 0)+1,driveBackupState:'pending',
             customerName:c.name.trim(),customerPhone:(c.phone || '').trim(),customerAddress:(c.address || '').trim(),
             quoterName:(c.quoterName || '').trim(),quoteDate:c.date,savedAt:new Date().toISOString(),updatedByDevice:getCurrentDeviceName(),
             totalItems:totals.totalItemsCount,roomCount:snapshot.rooms.filter(r=>r.items.length).length,
@@ -5477,7 +5670,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         const previousHistory=window.quoteHistory;
         const nextHistory=[record, ...previousHistory.filter(h=>h.id!==record.id)];
         const priorState={recordId:state.recordId,recordVersion:state.recordVersion,quoteCode:state.customer.quoteCode,quoterName:state.customer.quoterName};
-        if(SHARED_MODE) window.quoteHistory=nextHistory;
+        if(SHARED_MODE) { historyMutationSequence++; window.quoteHistory=nextHistory; }
         if (state === window.quoteState) {
           state.customer.quoteCode = record.quoteCode;
           state.customer.quoterName = record.quoterName;
@@ -5496,6 +5689,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         updateHistoryCountIndicators();
         if (refreshHistoryTab || !document.getElementById('spanel-history')?.classList.contains('hidden')) renderQuoteHistoryList();
         showToast('Đã lưu báo giá ' + record.quoteCode + '.');
+        await flushDriveBackups(true);
       } catch (err) {
         showToast(err.message || 'Không lưu được phiếu.', 'error');
       } finally {
@@ -5625,7 +5819,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             }
           }
           const rest=window.quoteHistory.filter(h=>h.id!==histId);
-          if(SHARED_MODE) window.quoteHistory=rest;
+          if(SHARED_MODE) { historyMutationSequence++; window.quoteHistory=rest; }
           else if(!writeStorageSilently(false,{history:rest})) throw new Error('Chưa xóa được phiếu khỏi bộ nhớ.');
           if(window.quoteState.recordId===histId) {
             delete window.quoteState.recordId;
@@ -5654,20 +5848,51 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       showToast('Đã lưu thông tin Xưởng!');
     }
 
-    function exportBackupJSON() {
+    async function refreshBackupFolderStatus() {
+      const box=document.getElementById('backup-folder-box');
+      const state=document.getElementById('backup-folder-state');
+      box.classList.remove('hidden');
+      try {
+        const data=await sharedRequest('/api/backup-status');
+        box.querySelector('button').disabled=!data.configured;
+        if(data.directDrive){state.textContent='Dữ liệu chính lưu trên Drive.';renderDriveBackupState();return;}
+        state.textContent=!data.configured ? 'Chưa cấu hình thư mục sao lưu trên máy chủ.' : !data.available ? 'Thư mục sao lưu hiện không truy cập được.' :
+          data.lastSavedAt ? 'Lần ghi vào thư mục: '+new Date(data.lastSavedAt).toLocaleString('vi-VN')+'. Kiểm tra trên Drive để xác nhận đã tải lên.' : 'Đã thấy thư mục sao lưu. Chưa có bản ghi trong phiên máy chủ này.';
+        if(data.failed) state.textContent+=' Lần ghi gần nhất gặp lỗi.';
+      } catch(err){ state.textContent='Chưa kiểm tra được thư mục sao lưu.'; }
+    }
+
+    async function writeServerFolderBackup() {
+      try { const data=await sharedRequest('/api/backup','POST',{});showToast('Đã lưu bản sao trên Drive: '+data.file); }
+      catch(err){ showToast(err.message,'error'); }
+      finally{ refreshBackupFolderStatus(); }
+    }
+
+    async function exportBackupJSON() {
+      if(SHARED_MODE) {
+        try {
+          const payload=await sharedRequest('/api/backup');
+          downloadBackupJSON(payload,'BaoGia_A5A_SaoLuu_MayChu_'+vietnamQuoteDate()+'.json');
+        } catch (err) { showToast(err.message,'error'); }
+        return;
+      }
       let disk={};
       if (!SHARED_MODE) { try { disk=readLocalWorkspace(); } catch {} }
       const payload = {
         exportedAt: new Date().toISOString(),
         ...Object.fromEntries(workspaceSettingsKeys.map(k=>[k,disk[k] ?? window[k]])),
-        quoteHistory: Array.isArray(disk.quoteHistory) ? disk.quoteHistory : window.quoteHistory,
+        quoteHistory: (Array.isArray(disk.quoteHistory) ? disk.quoteHistory : window.quoteHistory).map(({driveBackupState,...entry})=>entry),
         quoteState: window.quoteState
       };
+      downloadBackupJSON(payload,`BaoGia_A5A_${window.quoteState.customer.quoteCode || 'Backup'}.json`);
+    }
+
+    function downloadBackupJSON(payload,filename) {
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `BaoGia_A5A_${window.quoteState.customer.quoteCode || 'Backup'}.json`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -5682,9 +5907,15 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       event.target.value = '';
       if (file.size > 12*1024*1024) return showToast('Tệp sao lưu vượt quá 12 MB.', 'error');
       file.text().then(raw => {
-        const p = JSON.parse(raw);
+        const input = JSON.parse(raw);
         const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
         const blocks = ['carcassMaterials','doorMaterials','accessoryMaterials','comboTemplates','catalogItems','quoteHistory'];
+        const legacy=Array.isArray(input) || obj(input) && (Object.hasOwn(input,'history') || Object.hasOwn(input,'settings'));
+        if (legacy && !Array.isArray(input) && !(input.history==null || Array.isArray(input.history))) throw Error();
+        const p=legacy
+          ? {...Object.fromEntries(workspaceSettingsKeys.filter(k=>obj(input.settings) && Object.hasOwn(input.settings,k)).map(k=>[k,input.settings[k]])),
+              quoteHistory:Array.isArray(input)?input:(input.history ?? [])}
+          : input;
         const textFields=(v,keys)=>keys.every(k=>v[k]==null || typeof v[k]==='string');
         const validState = v => obj(v) && obj(v.customer) && textFields(v.customer,['quoteCode','quoterName','name','phone','address','date']) &&
           textFields(v,['terms','activeRoomId','activeRoomDomain','recordId','requestId']) &&
@@ -5700,18 +5931,39 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         for (const k of blocks) if (Object.hasOwn(p,k) && (!Array.isArray(p[k]) || p[k].length>10000 || !validList(k,p[k]))) throw Error();
         if (Object.hasOwn(p,'workshopConfig') && !obj(p.workshopConfig)) throw Error();
         if (Object.hasOwn(p,'quoteState') && !validState(p.quoteState)) throw Error();
-        showConfirmDialog('Khôi phục bản sao lưu','Dữ liệu có trong tệp sẽ thay phần tương ứng trên máy này. Nên xuất một bản sao lưu trước.','Khôi phục',() => {
+        const message=legacy ? 'Tệp Google cũ có '+p.quoteHistory.length+' phiếu. Bản này chỉ bổ sung mã phiếu chưa có và giữ bảng giá hiện tại. Không ghi ngược lên Google.' :
+          'Dữ liệu có trong tệp sẽ thay phần tương ứng trên máy này. Nên xuất một bản sao lưu trước.';
+        showConfirmDialog('Khôi phục bản sao lưu',message,'Khôi phục',() => {
           const keys=[...blocks,'workshopConfig','quoteState'];
           const previous=JSON.parse(JSON.stringify(Object.fromEntries(keys.map(k=>[k,window[k]]))));
           try {
-            for(const k of blocks) if(Array.isArray(p[k])) window[k]=p[k];
-            if(p.workshopConfig){
+            let restoredHistory=p.quoteHistory;
+            if(legacy) {
+              const disk=readLocalWorkspace();
+              const existing=Array.isArray(disk.quoteHistory)?disk.quoteHistory:window.quoteHistory;
+              const codes=new Set(existing.map(row=>row.quoteCode.trim().toUpperCase()));
+              const ids=new Set(existing.map(row=>row.id));
+              const added=[];
+              for(const row of p.quoteHistory) {
+                const code=row.quoteCode.trim().toUpperCase();
+                if(!code || codes.has(code)) continue;
+                codes.add(code);
+                const id=ids.has(row.id)?makeRecordId():row.id;
+                ids.add(id);
+                const snapshot={...row.snapshot,customer:{...row.snapshot.customer,quoteCode:row.quoteCode}};
+                delete snapshot.recordId; delete snapshot.recordVersion; delete snapshot.requestId;
+                added.push({...row,id,snapshot,version:row.version ?? 1});
+              }
+              restoredHistory=[...existing,...added];
+            } else for(const k of blocks) if(Array.isArray(p[k])) window[k]=p[k];
+            if(!legacy && p.workshopConfig){
               const values=Object.fromEntries(Object.keys(DEFAULT_WORKSHOP_CONFIG).filter(k=>typeof p.workshopConfig[k]==='string').map(k=>[k,p.workshopConfig[k]]));
               window.workshopConfig={...DEFAULT_WORKSHOP_CONFIG,...values,settingsPassword:'',googleOneWebhookUrl:'',interiorExtraMaterials:normalizeInteriorExtras(p.workshopConfig.interiorExtraMaterials)};
             }
+            if(Array.isArray(restoredHistory))restoredHistory=restoredHistory.map(({driveBackupState,...entry})=>entry);
             if(p.quoteState) window.quoteState=p.quoteState;
             ensureProjectComboState();ensureRoomsDomain();renderWorkshopHeaderInfo();syncCustomerInputsFromState();renderAll(false);
-            if(!writeStorageSilently(true,{history:p.quoteHistory,settings:true,importing:true})) throw Error();
+            if(!writeStorageSilently(true,{history:restoredHistory,settings:!legacy && workspaceSettingsKeys.some(k=>Object.hasOwn(p,k)),importing:true})) throw Error();
             closeModal('modal-advanced-settings');
             showToast('Đã khôi phục dữ liệu trên máy này.');
           } catch(e) {
@@ -5760,15 +6012,18 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           const dimFmt = item.interiorExtraGroup==='loose' ? (n=>Number(Number(n).toFixed(3)).toString()) : formatNumber;
           const dimText = `${item.l ? dimFmt(item.l) : '-'} × ${item.w ? dimFmt(item.w) : '-'} × ${item.h ? dimFmt(item.h) : '-'}`;
           const isAlu = isAluminumItem(item, room);
-          const accVal = Number(item.accPrice) || 0;
+          const accVal = normalizedNumber(item.accPrice,1e9);
+          const accQty = isAlu ? aluAccessoryQty(item) : 0;
+          const itemUnit = escapeAttr(item.unit || 'm²');
+          const accDetail = isAlu && accVal>0 && accQty>0 ? `${accQty} bộ × ${formatVND(accVal)}` : '';
           const isAcc = isAccessoryLine(item,room);
           const specDetail = isAcc ? `<div><b>Hãng:</b> ${escapeAttr(item.accessoryBrand || '—')}</div>${item.accessorySize ? `<div><b>Kích thước:</b> ${escapeAttr(item.accessorySize)}</div>` : ''}<div><b>Quy cách:</b> ${escapeAttr(accessorySpec(item) || '—')}</div>` : item.isSplit && [item.carcassMaterialId,item.doorMaterialId,item.accMaterialId].includes(NO_MATERIAL_ID) ? `<div>${escapeAttr(materialSpecFor(item,isAlu))}</div>` : item.isSplit
             ? (isAlu
-                ? `<div><b>Nhôm:</b> ${escapeAttr(item.carcassSpec || '')} (${formatVND(item.carcassPrice)}/m²)</div><div><b>Kính:</b> ${escapeAttr(item.doorSpec || '')} (${formatVND(item.doorPrice)}/m²)</div><div><b>Phụ kiện:</b> ${escapeAttr(item.accSpec || 'Đồng bộ')} (${formatVND(accVal)}/bộ)</div>`
+                ? `<div><b>Nhôm:</b> ${escapeAttr(item.carcassSpec || '')} (${formatVND(item.carcassPrice)}/${itemUnit})</div><div><b>Kính:</b> ${escapeAttr(item.doorSpec || '')} (${formatVND(item.doorPrice)}/${itemUnit})</div><div><b>Phụ kiện:</b> ${escapeAttr(item.accSpec || 'Đồng bộ')}${accDetail ? ' ('+accDetail+')' : ''}</div>`
                 : `<div><b>Thùng:</b> ${escapeAttr(item.carcassSpec || '')} (${formatVND(item.carcassPrice)})</div><div><b>Cánh:</b> ${escapeAttr(item.doorSpec || '')} (${formatVND(item.doorPrice)})</div>`)
-            : `<div>${escapeAttr(item.spec || '')}</div>${isAlu && accVal > 0 ? `<div class="text-[10px] text-slate-600"><b>Phụ kiện:</b> ${escapeAttr(item.accSpec || 'Đồng bộ')} (${formatVND(accVal)})</div>` : ''}`;
-          const unitPriceCell = isAcc ? `<div>Giá bán: ${formatVND(item.unitPrice)}</div><div><b>Sau CK ${normalizedNumber(item.accessoryDiscountPct,100)}%: ${formatVND(accessoryNetPrice(item))}</b></div>` : isAlu && accVal > 0
-            ? `<div>${formatVND(item.unitPrice)}/m²</div><div class="text-[10px] text-slate-600">+ PK ${formatVND(accVal)}</div>`
+            : `<div>${escapeAttr(item.spec || '')}</div>${isAlu && accVal > 0 ? `<div class="text-[10px] text-slate-600"><b>Phụ kiện:</b> ${escapeAttr(item.accSpec || 'Đồng bộ')} (${accDetail || '0 bộ'})</div>` : ''}`;
+          const unitPriceCell = isAcc ? `<div>Giá bán: ${formatVND(item.unitPrice)}</div><div><b>Sau CK ${normalizedNumber(item.accessoryDiscountPct,100)}%: ${formatVND(accessoryNetPrice(item))}</b></div>` : isAlu && accDetail
+            ? `<div>${formatVND(item.unitPrice)}/${itemUnit}</div><div class="text-[10px] text-slate-600">+ PK ${formatVND(accVal*accQty)}</div>`
             : formatVND(item.unitPrice);
 
           return `
@@ -6116,10 +6371,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <th style="border:0.5pt solid #475569; width:42pt;">ĐVT</th>
           <th style="border:0.5pt solid #475569; width:58pt;">Khối lượng</th>
           <th style="border:0.5pt solid #475569; width:82pt;">Đơn giá / Giá bán (VNĐ)</th>
-          <th style="border:0.5pt solid #475569; width:75pt;">Phụ kiện (VNĐ)</th>
+          <th style="border:0.5pt solid #475569; width:75pt;">Tiền phụ kiện nhôm kính (VNĐ)</th>
           <th style="border:0.5pt solid #475569; width:92pt;">Thành tiền (VNĐ)</th>
-          <th style="border:0.5pt solid #475569; width:125pt;">Ghi chú / Thuật toán</th>
-          <th>Tên hãng phụ kiện</th><th>CK phụ kiện (%)</th><th>Giá sau CK (VNĐ)</th><th>Kích thước phụ kiện</th>
+          <th style="border:0.5pt solid #475569; width:125pt;">Ghi chú</th>
         </tr>
       `;
       currentRow++;
@@ -6154,20 +6408,22 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           const qtyVal = normalizedNumber(item.qty,1e6);
           const unitPriceVal = normalizedNumber(item.unitPrice,1e9);
           const accVal = isAlu ? normalizedNumber(item.accPrice,1e9) : 0;
+          const accQty = isAlu ? aluAccessoryQty(item) : 0;
 
           const qtyCellAttrs = `style="text-align:right;font-weight:bold;" x:num="${qtyVal}"`;
-          const algoLabel = 'KL tại lúc xuất';
           const isAcc = isAccessoryLine(item,room);
           const pct = normalizedNumber(item.accessoryDiscountPct,100);
-          const lineTotalFmla = isAcc ? `=ROUND(H${r}*O${r},0)` : `=ROUND(H${r}*I${r}+J${r},0)`;
+          const lineTotalFmla = isAcc
+            ? `=ROUND(H${r}*ROUND(I${r}*(100-${pct})/100,0),0)`
+            : `=ROUND(H${r}*I${r}+J${r},0)`;
+          const accessoryAmount=accVal*accQty;
 
           const specText = isAcc ? accessorySpec(item) : item.isSplit && [item.carcassMaterialId,item.doorMaterialId,item.accMaterialId].includes(NO_MATERIAL_ID) ? materialSpecFor(item,isAlu) : item.isSplit
             ? (isAlu
-                ? `Nhôm: ${item.carcassSpec || ''} (${formatPriceNumber(item.carcassPrice)}/m²) | Kính: ${item.doorSpec || ''} (${formatPriceNumber(item.doorPrice)}/m²) | PK: ${item.accSpec || 'Đồng bộ'}`
+                ? `Nhôm: ${item.carcassSpec || ''} (${formatPriceNumber(item.carcassPrice)}/${item.unit || 'm²'}) | Kính: ${item.doorSpec || ''} (${formatPriceNumber(item.doorPrice)}/${item.unit || 'm²'}) | PK: ${item.accSpec || 'Đồng bộ'}`
                 : `Thùng: ${item.carcassSpec || ''} (${formatPriceNumber(item.carcassPrice)}) | Cánh: ${item.doorSpec || ''} (${formatPriceNumber(item.doorPrice)})`)
             : (item.spec || '');
 
-          const noteCombined = [item.note, algoLabel].filter(Boolean).join(' • ');
 
           rowsHtml += `
             <tr style="height:24pt; font-size:9.5pt;">
@@ -6180,11 +6436,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
               <td style="border:0.5pt solid #cbd5e1; text-align:center;">${escapeAttr(item.unit || '')}</td>
               <td ${qtyCellAttrs}>${qtyVal}</td>
               <td style="border:0.5pt solid #cbd5e1; text-align:right; mso-number-format:'#,##0';" x:num="${unitPriceVal}">${unitPriceVal}</td>
-              <td style="border:0.5pt solid #cbd5e1; text-align:right; mso-number-format:'#,##0';" x:num="${accVal}">${accVal}</td>
+              <td style="border:0.5pt solid #cbd5e1; text-align:right; mso-number-format:'#,##0';" x:num="${accessoryAmount}">${accessoryAmount}</td>
               <td style="border:0.5pt solid #cbd5e1; text-align:right; font-weight:bold; mso-number-format:'#,##0';" x:num x:fmla="${lineTotalFmla}">${calculateItemLineTotal(item,room)}</td>
-              <td style="border:0.5pt solid #cbd5e1; padding:3px 6px; font-size:8.5pt; color:#475569;">${escapeAttr(noteCombined)}</td>
-              ${isAcc ? `<td>${escapeAttr(item.accessoryBrand || '')}</td><td x:num="${pct}">${pct}</td><td x:num x:fmla="=ROUND(I${r}*(100-N${r})/100,0)">${accessoryNetPrice(item)}</td><td>${escapeAttr(item.accessorySize || '')}</td>` : '<td></td><td></td><td></td><td></td>'}
-
+              <td style="border:0.5pt solid #cbd5e1; padding:3px 6px; font-size:8.5pt; color:#475569;">${escapeAttr(item.note || '')}</td>
             </tr>
           `;
           currentRow++;
@@ -6349,17 +6603,105 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 </html>`;
     }
 
+    // OOXML workbook written locally; browser does not send quote data anywhere to export.
+    function xlsxXml(value) {
+      return Array.from(String(value ?? '')).filter(ch=>{
+        const x=ch.codePointAt(0);
+        return x===9 || x===10 || x===13 || x>=32 && x!==0xfffe && x!==0xffff && !(x>=0xd800 && x<=0xdfff);
+      }).join('').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+    }
+
+    function xlsxCol(n) {
+      let name='';
+      while(n){n--;name=String.fromCharCode(65+n%26)+name;n=Math.floor(n/26);}
+      return name;
+    }
+
+    function buildNativeXlsx(html) {
+      const table=new DOMParser().parseFromString(html,'text/html').querySelector('table');
+      if(!table)throw Error('Không có dữ liệu bảng tính.');
+      const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+      const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      const merges=[];
+      const lines=Array.from(table.rows,(row,i)=>{
+        const num=i+1;
+        let col=1;
+        const cells=Array.from(row.cells,cell=>{
+          const a=xlsxCol(col)+num;
+          if(cell.colSpan>1)merges.push(a+':'+xlsxCol(col+cell.colSpan-1)+num);
+          const j=col;
+          col+=cell.colSpan;
+          const raw=j===12 && cell.colSpan===1 && row.cells.length===12 && cell.tagName==='TD' ? (cell.textContent||'') : (cell.textContent||'').trim();
+          const f=cell.getAttribute('x:fmla');
+          const attr=cell.getAttribute('x:num');
+          const numeric=attr===null ? NaN : Number(attr||raw);
+          // Formulas come only from code-generated attributes; user text is always typed as a string.
+          if(attr!==null && raw!=='' && Number.isFinite(numeric)) {
+            const style=[9,10,11].includes(j)?' s="3"':'';
+            return `<c r="${a}"${style}>${f ? '<f>'+xlsxXml(f.replace(/^=/,''))+'</f>' : ''}<v>${numeric}</v></c>`;
+          }
+          if(!raw && cell.colSpan===1) return '';
+          const shade=cell.tagName==='TH'?' s="1"':cell.colSpan>1?' s="2"':'';
+          return `<c r="${a}" t="inlineStr"${shade}><is><t xml:space="preserve">${xlsxXml(raw)}</t></is></c>`;
+        }).join('');
+        const ht=row.querySelector('th')?' ht="32" customHeight="1"':'';
+        return `<row r="${num}"${ht}>${cells}</row>`;
+      }).join('');
+      const widths=[8,34,55,11,11,11,10,14,22,24,20,28];
+      const worksheet=head+`<worksheet xmlns="${ns}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${lines}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" header="0.15" footer="0.15"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+      const styles=head+`<styleSheet xmlns="${ns}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17233A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+      return xlsxZip([
+        ['[Content_Types].xml',head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+        ['_rels/.rels',head+`<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+        ['xl/workbook.xml',head+`<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets><sheet name="Bao gia A5A" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+        ['xl/_rels/workbook.xml.rels',head+`<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+        ['xl/worksheets/sheet1.xml',worksheet],['xl/styles.xml',styles]
+      ]);
+    }
+
+    function xlsxZip(files) {
+      const encoder=new TextEncoder(), content=[], directory=[];
+      let pointer=0,dirSize=0;
+      const record=(size,signature)=>{
+        const block=new Uint8Array(size),d=new DataView(block.buffer);
+        const u16=(i,n)=>d.setUint16(i,n,true),u32=(i,n)=>d.setUint32(i,n,true);
+        u32(0,signature);
+        return {block,u16,u32};
+      };
+      const table=Uint32Array.from({length:256},(_,i)=>{
+        let x=i;
+        for(let k=0;k<8;k++)x=(x>>>1)^((x&1)?0xedb88320:0);
+        return x>>>0;
+      });
+      for(const [name,xml] of files){
+        const path=encoder.encode(name), data=encoder.encode(xml);
+        let crc=0xffffffff;
+        for(const byte of data)crc=(crc>>>8)^table[(crc^byte)&255];
+        crc=(crc^0xffffffff)>>>0;
+        const a=record(30,0x04034b50);
+        a.u16(4,20);a.u16(12,33);a.u32(14,crc);a.u32(18,data.length);a.u32(22,data.length);a.u16(26,path.length);
+        content.push(a.block,path,data);
+        const b=record(46,0x02014b50);
+        b.u16(4,20);b.u16(6,20);b.u16(14,33);b.u32(16,crc);b.u32(20,data.length);b.u32(24,data.length);b.u16(28,path.length);b.u32(42,pointer);
+        directory.push(b.block,path);
+        pointer+=30+path.length+data.length;
+        dirSize+=46+path.length;
+      }
+      const end=record(22,0x06054b50);
+      end.u16(8,files.length);end.u16(10,files.length);end.u32(12,dirSize);end.u32(16,pointer);
+      return new Blob([...content,...directory,end.block],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    }
+
     function exportQuoteToExcel() {
       try {
           const c = window.quoteState.customer;
         const code = (c.quoteCode || 'BG-A5A').trim();
         const custName = (c.name || 'KhachHang').trim().replace(/\s+/g, '_');
-        const fileName = `${code}_${custName}.xls`;
+        const fileName = `${code}_${custName}.xlsx`;
 
-        const workbookHtml = buildExcelQuoteWorkbookHtml();
-        const blob = new Blob(['\ufeff' + workbookHtml], {
-          type: 'application/vnd.ms-excel;charset=utf-8'
-        });
+        const blob = buildNativeXlsx(buildExcelQuoteWorkbookHtml());
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -6378,51 +6720,21 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     // =========================================================================
     // 11. KHỞI CHẠY AN TOÀN & ĐỒNG BỘ SỰ KIỆN TRÌNH DUYỆT / MÁY IN
     // =========================================================================
-    async function runStartupInit() {
-      if (startupInitializedOnce) return;
-      startupInitializedOnce = true;
+    function runStartupInit() {
+      if(startupInitializedOnce)return;
+      startupInitializedOnce=true;
       try {
-        if (SHARED_MODE) {
-          const data = await sharedRequest('/api/session');
-          currentAccount = data.account;
-          closeModal('modal-quoter-gate');
-          const raw = sessionStorage.getItem(QUOTE_STORAGE_KEY + ':' + currentAccount.username);
-          const config = await sharedRequest('/api/settings');
-          sharedSettingsVersion = config.version;
-          if (config.settings) applyIncomingSyncedSettings(config.settings);
-          if (raw) window.quoteState = JSON.parse(raw);
-          if (!window.quoteState.customer.quoteCode) createNewQuote(false,true);
-          window.quoteState.customer.quoterName = currentAccount.name;
-          const logout = document.createElement('button');
-          logout.textContent = currentAccount.name + ' · Đăng xuất';
-          logout.className = 'px-3 py-2 font-bold text-xs rounded-lg border border-slate-300';
-          logout.onclick = async () => {
-            try {
-              await sharedRequest('/api/logout','POST',{});
-              sessionStorage.removeItem(QUOTE_STORAGE_KEY + ':' + currentAccount.username);
-              location.assign('/login');
-            } catch (err) { showToast(err.message,'error'); }
-          };
-          document.getElementById('cloud-sync-badge')?.after(logout);
-          if (currentAccount.role !== 'admin') {
-            for (const id of ['materials','catalog','print-tpl','backup']) {
-              document.getElementById('stab-' + id)?.classList.add('hidden');
-            }
-          }
-          await syncQuoteHistory();
-        } else {
-          loadAllState();
-          updateCloudSyncBadge('local','Lưu trên máy này');
-        }
+        loadAllState();
+        updateCloudSyncBadge('local','Tự sao lưu Drive khi lưu phiếu');
         renderWorkshopHeaderInfo();
         syncCustomerInputsFromState();
         renderAll();
         syncLayoutForDevice();
         safeCreateIcons();
-        if (!SHARED_MODE) openQuoterEntryGate();
-      } catch (err) {
+        openQuoterEntryGate();
+      } catch(err) {
         console.error('Không thể khởi động:',err);
-        showToast('Không tải được ứng dụng. Vui lòng tải lại trang.', 'error');
+        showToast('Không tải được ứng dụng. Vui lòng tải lại trang.','error');
       }
     }
 
