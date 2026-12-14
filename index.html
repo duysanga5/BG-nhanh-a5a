@@ -1240,6 +1240,29 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
         <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
           <h4 class="font-extrabold text-xs uppercase text-slate-800">Sao lưu & Khôi phục dữ liệu Bảng giá (JSON)</h4>
+          <div class="space-y-2 rounded-xl border border-slate-300 p-3 text-sm">
+            <h4 class="font-extrabold" id="shared-settings-header">Cài đặt chung</h4>
+            <p id="shared-settings-status" class="text-xs text-slate-700" role="status">Chưa thiết lập kho bảng giá chung.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="pollSharedSettings()" class="px-3 py-2 rounded-lg bg-slate-100 font-bold">Kiểm tra bản mới</button>
+              <button type="button" onclick="applySharedSettingsByChoice()" class="px-3 py-2 rounded-lg bg-slate-100 font-bold">Nhận bản mới</button>
+            </div>
+            <details class="space-y-2">
+              <summary class="font-bold cursor-pointer">Thiết lập cho quản lý</summary>
+              <label class="block">URL Apps Script cài đặt<input id="shared-settings-url" type="url" class="block w-full rounded-lg border p-2" autocomplete="off"></label>
+              <label class="block">Mã chỉ đọc<input id="shared-settings-reader" type="password" class="block w-full rounded-lg border p-2" autocomplete="off"></label>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="configureSharedSettings()" class="px-3 py-2 rounded-lg bg-sky-700 text-white font-bold">Kết nối kho cài đặt</button>
+                <button type="button" onclick="copySharedSettingsJoinLink()" class="px-3 py-2 rounded-lg bg-slate-100 font-bold">Sao chép link cho nhân viên</button>
+              </div>
+              <label class="block">Mã quản lý (chỉ dùng trong tab này)<input id="shared-settings-admin" type="password" class="block w-full rounded-lg border p-2" autocomplete="off"></label>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="enableManagerSettings()" class="px-3 py-2 rounded-lg bg-sky-700 text-white font-bold">Bật quản lý</button>
+                <button type="button" onclick="publishSharedSettingsNow()" class="px-3 py-2 rounded-lg bg-amber-300 text-slate-950 font-bold">Công bố bảng giá hiện tại</button>
+              </div>
+              <p class="text-xs">Bản đầu tiên bấm Công bố. Các lần bấm Lưu trong cài đặt tiếp theo tự cập nhật khi tab quản lý còn mở.</p>
+            </details>
+          </div>
           <p id="backup-mode-help" class="text-xs text-slate-500">Drive đã được gắn sẵn. Khi bấm lưu, web giữ bản trên máy và tự sao lưu lên Drive. Nếu mất mạng, phiếu chờ được tự gửi lại.</p>
           <div class="p-3 rounded-xl bg-emerald-50 text-xs space-y-2">
             <button type="button" onclick="flushDriveBackups(true)" class="px-3 py-2 font-bold rounded-lg bg-white border border-emerald-300">Gửi lại phiếu chờ</button>
@@ -1848,6 +1871,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       if (SHARED_MODE) syncQuoteHistory(false);
       writeStorageSilently(true);
       beginQuoteDriveBackup();
+      void pollSharedSettings();
       showToast(`Xin chào ${quoterName}!`);
     }
 
@@ -2098,7 +2122,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         if (!writeStorageSilently(true,{settings:true})) {
           clearTimeout(settingsNotice);
           settingsNotice=setTimeout(()=>showToast('Chưa lưu danh mục. Bấm Làm mới để tải dữ liệu đã lưu, rồi thử lại.', 'error'),0);
-        }
+        }else queueSharedSettingsPublish();
         return;
       }
       if (currentAccount?.role !== 'admin') return;
@@ -2309,6 +2333,198 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         if(showNotify)showToast('Đã tải lại lịch sử trên máy.');
       }catch{if(showNotify)showToast('Không đọc được lịch sử trên máy.','error');}
     }
+
+    // Kho bảng giá dùng chung độc lập với kho sao lưu báo giá.
+    const SETTINGS_ENROLL_KEY='A5A_SETTINGS_JOIN_V1';
+    const DEFAULT_SETTINGS_ENDPOINT=''; // Có thể nhúng URL /exec tại đây sau khi tạo dự án Apps Script cài đặt.
+    let settingsJoin=null, adminPublishKey='', adminEnabled=false, adminBase=null;
+    let liveSettingsVersion=0, stagedSettings=null, settingsReadBusy=false, settingsWriteBusy=false, autoPublishTimer=0, managerNeedsReview=false;
+    let publishJob=null;
+    function settingsValidUrl(s){
+      const raw=String(s||DEFAULT_SETTINGS_ENDPOINT).trim();
+      if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(raw))throw Error('Dùng URL /exec của Apps Script cài đặt.');
+      if(raw===A5A_APPS_SCRIPT_URL)throw Error('Đây là link sao lưu phiếu. Hãy dùng link riêng của kho Cài đặt chung.');
+      return raw;
+    }
+    function settingsValidKey(s){
+      const v=String(s||'').trim().toLowerCase();
+      if(!/^[a-f0-9]{64}$/.test(v))throw Error('Mã cài đặt cần đủ 64 ký tự.');
+      return v;
+    }
+    function sharedSettingsNote(text){
+      const el=document.getElementById('shared-settings-status');
+      if(el)el.textContent=text;
+      const badge=document.getElementById('shared-settings-header');
+      if(badge)badge.textContent=stagedSettings?'Có cài đặt mới · dùng cho phiếu mới':liveSettingsVersion?'Cài đặt chung v'+liveSettingsVersion:'Cài đặt chung';
+    }
+    function readSharedSettingsJoin(){
+      try{
+        const frag=new URLSearchParams(location.hash.slice(1));
+        let input=frag.get('a5-settings');
+        if(input){
+          history.replaceState(null,'',location.pathname+location.search);
+          const data=JSON.parse(input);
+          settingsJoin={url:settingsValidUrl(data.url),read:settingsValidKey(data.read)};
+          localStorage.setItem(SETTINGS_ENROLL_KEY,JSON.stringify(settingsJoin));
+        }else{
+          const data=JSON.parse(localStorage.getItem(SETTINGS_ENROLL_KEY)||'null');
+          if(data)settingsJoin={url:settingsValidUrl(data.url),read:settingsValidKey(data.read)};
+        }
+        if(settingsJoin){
+          liveSettingsVersion=Number(localStorage.getItem(SETTINGS_ENROLL_KEY+':v:'+settingsJoin.url))||0;
+          document.getElementById('shared-settings-url').value=settingsJoin.url;
+          sharedSettingsNote('Đã ghi nhớ kho cài đặt trên trình duyệt này.');
+        }else document.getElementById('shared-settings-url').value=DEFAULT_SETTINGS_ENDPOINT;
+      }catch{sharedSettingsNote('Liên kết cài đặt không hợp lệ. Hỏi người quản lý để lấy link mới.');}
+    }
+    async function callSharedSettings(body,join=settingsJoin){
+      if(!join)throw Error('Thiết lập kho dùng chung chưa hoàn tất.');
+      const res=await fetch(join.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});
+      if(!res.ok)throw Error('Không truy cập được Apps Script (HTTP '+res.status+').');
+      const r=await res.json();
+      if(r.status!==200){const err=Error(r.message||'Không nhận được xác nhận của kho.');err.status=r.status;err.version=r.version;throw err;}
+      if(!Number.isInteger(r.version)||r.version<0)throw Error('URL không phải kho Cài đặt chung.');
+      return r;
+    }
+    async function configureSharedSettings(){
+      try{
+        const url=settingsValidUrl(document.getElementById('shared-settings-url').value),oldRead=settingsJoin?.url===url?settingsJoin.read:'';
+        const next={url,read:settingsValidKey(document.getElementById('shared-settings-reader').value||oldRead)};
+        const r=await callSharedSettings({action:'read',key:next.read,version:-1},next);
+        if(r.manager)throw Error('Ô Mã chỉ đọc không được nhập mã quản lý.');
+        if(settingsJoin?.url!==next.url){liveSettingsVersion=Number(localStorage.getItem(SETTINGS_ENROLL_KEY+':v:'+next.url))||0;stagedSettings=null;adminEnabled=false;adminPublishKey='';adminBase=null;publishJob=null;managerNeedsReview=false;}
+        localStorage.setItem(SETTINGS_ENROLL_KEY,JSON.stringify(next));settingsJoin=next;
+        document.getElementById('shared-settings-reader').value='';
+        if(r.settings&&r.version>liveSettingsVersion)stagedSettings=r;
+        sharedSettingsNote(r.version?'Đã kết nối · v'+r.version+'. Đóng cài đặt hoặc tạo phiếu mới để nhận bản mới.':'Đã kết nối · chưa có bản cài đặt được công bố.');
+      }catch(err){sharedSettingsNote(err.message);}
+    }
+    async function copySharedSettingsJoinLink(){
+      if(!settingsJoin)return sharedSettingsNote('Lưu URL và mã chỉ đọc trước.');
+      try{
+        const link=location.origin+location.pathname+'#'+new URLSearchParams({'a5-settings':JSON.stringify(settingsJoin)});
+        await navigator.clipboard.writeText(link);
+        sharedSettingsNote('Đã sao chép link dành cho nhân viên. Chỉ gửi cho người được xem bảng giá.');
+      }catch{sharedSettingsNote('Không sao chép được. Dùng trang HTTPS và cho phép sao chép.');}
+    }
+    function safeSharedSettingsPayload(){
+      const w=window.workshopConfig||{};
+      const wc=Object.fromEntries(Object.keys(DEFAULT_WORKSHOP_CONFIG)
+        .filter(k=>!['settingsPassword','googleOneWebhookUrl','defaultQuoter','settingsSyncKey'].includes(k)&&Object.hasOwn(w,k))
+        .map(k=>[k,w[k]]));
+      wc.interiorExtraMaterials=normalizeInteriorExtras(w.interiorExtraMaterials);
+      return structuredClone({...Object.fromEntries(workspaceSettingsKeys.filter(k=>k!=='workshopConfig').map(k=>[k,window[k]])),workshopConfig:wc});
+    }
+    async function enableManagerSettings(){
+      try{
+        const key=settingsValidKey(document.getElementById('shared-settings-admin').value);
+        const r=await callSharedSettings({action:'read',key,version:-1});
+        if(!r.manager)throw Error('Mã này chỉ được xem, không được công bố.');
+        adminPublishKey=key;adminEnabled=true;adminBase=r.version;publishJob=null;
+        document.getElementById('shared-settings-admin').value='';
+        managerNeedsReview=r.version!==0&&r.version!==liveSettingsVersion;
+        if(managerNeedsReview&&r.settings)stagedSettings=r;
+        sharedSettingsNote(managerNeedsReview?'Có bản mới từ máy khác. Nhận bản mới trước khi sửa; chưa bật gửi tự động.':
+          'Đã bật quản lý trong tab này. Mỗi lần lưu cài đặt, bản mới sẽ được tự gửi.');
+      }catch(err){sharedSettingsNote(err.message);}
+    }
+    function canReplaceCurrentSettings(){
+      const q=window.quoteState;
+      return !q?.recordId&&!q?.customer?.name?.trim()&&!q?.customer?.phone?.trim()&&!q?.customer?.address?.trim()&&!q?.rooms?.some(r=>r.items?.length)
+        && (!q?.terms || q.terms===window.workshopConfig?.defaultTerms || q.terms===DEFAULT_WORKSHOP_CONFIG.defaultTerms)
+        && !q?.customer?.vatPercent && !q?.customer?.discountValue;
+    }
+    function applyStagedSharedSettings(forNewQuote=false){
+      if(!stagedSettings?.settings)return false;
+      if(!forNewQuote&&!canReplaceCurrentSettings())return false;
+      const {settings,version}=stagedSettings;
+      if(workspaceSettingsKeys.slice(1).some(k=>!Array.isArray(settings[k]))||!settings.workshopConfig)return false;
+      const previous=Object.fromEntries(workspaceSettingsKeys.map(k=>[k,window[k]]));
+      const w=structuredClone(settings.workshopConfig);
+      const config=Object.fromEntries(Object.keys(DEFAULT_WORKSHOP_CONFIG).filter(k=>Object.hasOwn(w,k)&&!['settingsPassword','googleOneWebhookUrl','defaultQuoter'].includes(k)).map(k=>[k,w[k]]));
+      config.interiorExtraMaterials=normalizeInteriorExtras(w.interiorExtraMaterials);
+      window.workshopConfig={...DEFAULT_WORKSHOP_CONFIG,...config,defaultQuoter:previous.workshopConfig?.defaultQuoter||''};
+      for(const k of workspaceSettingsKeys.slice(1))window[k]=structuredClone(settings[k]);
+      if(!writeStorageSilently(false,{settings:true,importing:true})){
+        Object.assign(window,previous);
+        sharedSettingsNote('Chưa lưu được cài đặt mới trên máy này.');
+        return false;
+      }
+      liveSettingsVersion=version;
+      try{localStorage.setItem(SETTINGS_ENROLL_KEY+':v:'+settingsJoin.url,String(version));}catch{}
+      stagedSettings=null;
+      if(adminEnabled){adminBase=version;managerNeedsReview=false;}
+      sharedSettingsNote('Đang dùng cài đặt chung v'+version+'. Không đổi giá của phiếu đã lưu.');
+      if(!forNewQuote){
+        window.quoteState.projectCombo=null;ensureProjectComboState();
+        window.quoteState.terms=window.workshopConfig.defaultTerms||DEFAULT_WORKSHOP_CONFIG.defaultTerms;
+        renderWorkshopHeaderInfo();renderAll();writeStorageSilently(false);
+      }
+      return true;
+    }
+    function applySharedSettingsByChoice(){
+      if(!stagedSettings)return sharedSettingsNote('Không có bản mới cần nhận.');
+      if(!applyStagedSharedSettings(false))sharedSettingsNote('Phiếu đang có dữ liệu. Hãy lưu hoặc tạo phiếu mới trước; web chưa đổi giá.');
+      else if(!document.getElementById('modal-advanced-settings')?.classList.contains('hidden'))switchSettingsTab('backup');
+    }
+    async function pollSharedSettings(){
+      if(!settingsJoin||settingsReadBusy||settingsWriteBusy||navigator.onLine===false)return;
+      settingsReadBusy=true;
+      try{
+        const join=settingsJoin;
+        const known=Math.max(liveSettingsVersion,stagedSettings?.version||0);
+        const r=await callSharedSettings({action:'read',key:join.read,version:known},join);
+        if(settingsJoin!==join)return;
+        if(r.settings&&r.version>known){
+          stagedSettings=r;
+          if(adminEnabled&&adminBase!==null&&r.version>adminBase){managerNeedsReview=true;}
+          sharedSettingsNote('Có bản v'+r.version+' · phiếu đang làm giữ nguyên. Tạo phiếu mới để nhận.');
+        }
+        if(stagedSettings&&document.getElementById('modal-advanced-settings')?.classList.contains('hidden'))
+          applyStagedSharedSettings(false);
+      }catch(err){sharedSettingsNote(err.message);}
+      finally{settingsReadBusy=false;}
+    }
+    function queueSharedSettingsPublish(){
+      if(!adminEnabled||managerNeedsReview)return;
+      const first=adminBase===0&&!publishJob;
+      if(first)return sharedSettingsNote('Kho chưa có bản đầu tiên. Bấm Công bố bảng giá hiện tại để bắt đầu.');
+      if(publishJob){
+        publishJob.next=safeSharedSettingsPayload();
+      }else publishJob={base:adminBase,operation:makeRecordId(),settings:safeSharedSettingsPayload()};
+      clearTimeout(autoPublishTimer);
+      autoPublishTimer=setTimeout(()=>void flushSharedSettingsPublish(),500);
+    }
+    function publishSharedSettingsNow(){
+      if(!adminEnabled)return sharedSettingsNote('Nhập mã quản lý và bấm Bật quản lý trước.');
+      if(managerNeedsReview)return sharedSettingsNote('Nhận bản mới trước khi công bố để tránh ghi đè.');
+      if(!publishJob)publishJob={base:adminBase,operation:makeRecordId(),settings:safeSharedSettingsPayload()};
+      return flushSharedSettingsPublish();
+    }
+    async function flushSharedSettingsPublish(){
+      if(!publishJob||settingsWriteBusy||managerNeedsReview||!adminEnabled||navigator.onLine===false)return;
+      settingsWriteBusy=true;
+      const job=publishJob;
+      try{
+        const r=await callSharedSettings({action:'publish',key:adminPublishKey,base:job.base,operation:job.operation,settings:job.settings});
+        liveSettingsVersion=adminBase=r.version;
+        try{localStorage.setItem(SETTINGS_ENROLL_KEY+':v:'+settingsJoin.url,String(r.version));}catch{}
+        publishJob=job.next?{base:r.version,operation:makeRecordId(),settings:job.next}:null;
+        sharedSettingsNote('Đã công bố cài đặt chung v'+r.version+'.');
+      }catch(err){
+        if(err.status===409){
+          managerNeedsReview=true;publishJob=null;
+          sharedSettingsNote('Máy khác đã công bố bản mới. Sửa của máy này vẫn lưu cục bộ; chưa ghi đè bản chung.');
+        }else if(err.status===403||err.status===400){
+          adminEnabled=false;adminPublishKey='';publishJob=null;
+          sharedSettingsNote(err.message+' Sửa của máy này vẫn lưu cục bộ.');
+        }else sharedSettingsNote('Chưa gửi được bản mới. Web sẽ thử lại khi đang mở.');
+      }finally{settingsWriteBusy=false;}
+      if(publishJob&&publishJob!==job)void flushSharedSettingsPublish();
+    }
+    window.addEventListener('online',()=>{void pollSharedSettings();void flushSharedSettingsPublish();});
+    setInterval(()=>{if(document.visibilityState==='visible'){void pollSharedSettings();void flushSharedSettingsPublish();}},30000);
 
     function beginQuoteDriveBackup(){
       let hasPending=false;
@@ -2729,7 +2945,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     function createNewQuote(savePrevious = true, silentToast = false) {
       const hasItems = Array.isArray(window.quoteState?.rooms) && window.quoteState.rooms.some(r => r.items && r.items.length > 0);
       const keptQuoter = window.quoteState?.customer?.quoterName || window.workshopConfig.defaultQuoter || '';
-      const keptCombo = JSON.parse(JSON.stringify(ensureProjectComboState()));
+      const appliedSharedSettings=applyStagedSharedSettings(true);
+      const keptCombo = appliedSharedSettings?null:JSON.parse(JSON.stringify(ensureProjectComboState()));
       const ts = Date.now();
       window.quoteState = {
         customer: {
@@ -6304,7 +6521,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       let activeRoomCounter = 0;
 
       rowsHtml += `
-        <tr style="height:24pt;">
+        <tr data-a5-xlsx="company" style="height:24pt;">
           <td colspan="8" style="font-weight:bold; font-size:12pt; color:#0f172a; vertical-align:middle;">${escapeAttr(window.workshopConfig.companyName)}</td>
           <td colspan="4" style="text-align:right; font-size:10pt; color:#334155; vertical-align:middle;">Số báo giá: <b>${escapeAttr(c.quoteCode || 'BG-A5A')}</b></td>
         </tr>
@@ -6312,7 +6529,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       currentRow++;
 
       rowsHtml += `
-        <tr style="height:20pt;">
+        <tr data-a5-xlsx="shop" style="height:20pt;">
           <td colspan="8" style="font-weight:bold; font-size:10.5pt; color:#b45309; vertical-align:middle;">${escapeAttr(window.workshopConfig.name)}</td>
           <td colspan="4" style="text-align:right; font-size:10pt; color:#334155; vertical-align:middle;">Ngày lập: <b>${escapeAttr(dateStr)}</b></td>
         </tr>
@@ -6320,7 +6537,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       currentRow++;
 
       rowsHtml += `
-        <tr style="height:20pt; border-bottom:2pt solid #0f172a;">
+        <tr data-a5-xlsx="contact" style="height:20pt; border-bottom:2pt solid #0f172a;">
           <td colspan="8" style="font-size:9.5pt; color:#334155; vertical-align:middle;">Xưởng SX: ${escapeAttr(window.workshopConfig.address)} — Hotline: <b>${escapeAttr(phones)}</b></td>
           <td colspan="4" style="text-align:right; font-size:10pt; color:#334155; vertical-align:middle;">Người lập: <b>${escapeAttr(c.quoterName || window.workshopConfig.defaultQuoter || '')}</b></td>
         </tr>
@@ -6333,7 +6550,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const mainTitle = window.workshopConfig.printTitle || DEFAULT_WORKSHOP_CONFIG.printTitle;
       const subTitle = window.workshopConfig.printSubtitle !== undefined ? window.workshopConfig.printSubtitle : DEFAULT_WORKSHOP_CONFIG.printSubtitle;
       rowsHtml += `
-        <tr style="height:28pt;">
+        <tr data-a5-xlsx="title" style="height:28pt;">
           <td colspan="12" style="text-align:center; font-weight:bold; font-size:15pt; color:#0f172a; vertical-align:middle;">${escapeAttr(mainTitle)}</td>
         </tr>
       `;
@@ -6341,7 +6558,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
       if (subTitle) {
         rowsHtml += `
-          <tr style="height:18pt;">
+          <tr data-a5-xlsx="subtitle" style="height:18pt;">
             <td colspan="12" style="text-align:center; font-style:italic; font-size:9.5pt; color:#475569; vertical-align:middle;">${escapeAttr(subTitle)}</td>
           </tr>
         `;
@@ -6349,7 +6566,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       }
 
       rowsHtml += `
-        <tr style="height:22pt; background:#f8fafc;">
+        <tr data-a5-xlsx="customer" style="height:22pt; background:#f8fafc;">
           <td colspan="4" style="border:0.5pt solid #cbd5e1; padding:4px 6px; font-size:10pt;">Khách hàng: <b style="text-transform:uppercase;">${escapeAttr(c.name || 'Quý khách hàng')}</b></td>
           <td colspan="3" style="border:0.5pt solid #cbd5e1; padding:4px 6px; font-size:10pt;">Điện thoại: <b>${escapeAttr(c.phone || '')}</b></td>
           <td colspan="5" style="border:0.5pt solid #cbd5e1; padding:4px 6px; font-size:10pt;">Địa chỉ công trình: <b>${escapeAttr(c.address || '')}</b></td>
@@ -6361,7 +6578,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       currentRow++;
 
       rowsHtml += `
-        <tr style="height:28pt; background:#0f172a; color:#ffffff; font-weight:bold; font-size:9.5pt; text-align:center;">
+        <tr data-a5-xlsx="header" style="height:28pt; background:#0f172a; color:#ffffff; font-weight:bold; font-size:9.5pt; text-align:center;">
           <th style="border:0.5pt solid #475569; width:42pt;">STT</th>
           <th style="border:0.5pt solid #475569; width:155pt;">Tên hạng mục</th>
           <th style="border:0.5pt solid #475569; width:215pt;">Nội dung quy cách vật liệu</th>
@@ -6387,7 +6604,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         const romanPrefix = romanList[rIdx] || String(rIdx + 1);
 
         rowsHtml += `
-          <tr style="height:23pt; background:#f1f5f9; font-weight:bold; font-size:10pt; color:#0f172a;">
+          <tr data-a5-xlsx="group" style="height:23pt; background:#f1f5f9; font-weight:bold; font-size:10pt; color:#0f172a;">
             <td colspan="10" style="border:0.5pt solid #94a3b8; padding:4px 8px; text-transform:uppercase;">
               ${romanPrefix}. KHU VỰC: ${escapeAttr(room.name)} (${isAccessoryRoom(room) ? 'Phụ kiện' : room.domain === 'aluminum' ? 'Nhôm Kính' : 'Nội Thất'})
             </td>
@@ -6426,7 +6643,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
 
           rowsHtml += `
-            <tr style="height:24pt; font-size:9.5pt;">
+            <tr data-a5-xlsx="item" style="height:24pt; font-size:9.5pt;">
               <td style="border:0.5pt solid #cbd5e1; text-align:center;">${rIdx + 1}.${iIdx + 1}</td>
               <td style="border:0.5pt solid #cbd5e1; font-weight:bold; padding:3px 6px;">${escapeAttr(item.name || '')}</td>
               <td style="border:0.5pt solid #cbd5e1; padding:3px 6px; color:#334155;">${escapeAttr(specText)}</td>
@@ -6436,7 +6653,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
               <td style="border:0.5pt solid #cbd5e1; text-align:center;">${escapeAttr(item.unit || '')}</td>
               <td ${qtyCellAttrs}>${qtyVal}</td>
               <td style="border:0.5pt solid #cbd5e1; text-align:right; mso-number-format:'#,##0';" x:num="${unitPriceVal}">${unitPriceVal}</td>
-              <td style="border:0.5pt solid #cbd5e1; text-align:right; mso-number-format:'#,##0';" x:num="${accessoryAmount}">${accessoryAmount}</td>
+              <td style="border:0.5pt solid #cbd5e1; text-align:right; mso-number-format:'#,##0';" ${accessoryAmount>0?'data-a5-accessory="separate" x:num="'+accessoryAmount+'"':''}>${accessoryAmount>0?accessoryAmount:''}</td>
               <td style="border:0.5pt solid #cbd5e1; text-align:right; font-weight:bold; mso-number-format:'#,##0';" x:num x:fmla="${lineTotalFmla}">${calculateItemLineTotal(item,room)}</td>
               <td style="border:0.5pt solid #cbd5e1; padding:3px 6px; font-size:8.5pt; color:#475569;">${escapeAttr(item.note || '')}</td>
             </tr>
@@ -6460,7 +6677,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const subtotalRow = currentRow;
       const subtotalFmla = roomTotalCellRefs.length > 0 ? `=${roomTotalCellRefs.join('+')}` : '=0';
       rowsHtml += `
-        <tr style="height:22pt; font-size:10pt;">
+        <tr data-a5-xlsx="sum" style="height:22pt; font-size:10pt;">
           <td colspan="8"></td>
           <td colspan="2" style="border:0.5pt solid #94a3b8; background:#f8fafc; font-weight:bold; padding:4px 8px;">Cộng tiền hàng (Tạm tính):</td>
           <td style="border:0.5pt solid #94a3b8; background:#f8fafc; text-align:right; font-weight:bold; mso-number-format:'#,##0';" x:num x:fmla="${subtotalFmla}">${totals.subtotal}</td>
@@ -6484,7 +6701,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         }
       }
       rowsHtml += `
-        <tr style="height:22pt; font-size:10pt; color:#be123c;">
+        <tr data-a5-xlsx="reduction" style="height:22pt; font-size:10pt; color:#be123c;">
           <td colspan="8"></td>
           <td colspan="2" style="border:0.5pt solid #94a3b8; background:#fff1f2; font-weight:bold; padding:4px 8px;">Chiết khấu ưu đãi (${escapeAttr(discParamText)}):</td>
           <td style="border:0.5pt solid #94a3b8; background:#fff1f2; text-align:right; font-weight:bold; mso-number-format:'#,##0';" x:num x:fmla="${discountFmla}">${totals.discountAmount}</td>
@@ -6497,7 +6714,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const vatPercent = normalizedNumber(c.vatPercent,100);
       const vatFmla = vatPercent > 0 ? `=ROUND((K${subtotalRow}-K${discountRow})*${vatPercent}/100,0)` : '=0';
       rowsHtml += `
-        <tr style="height:22pt; font-size:10pt;">
+        <tr data-a5-xlsx="sum" style="height:22pt; font-size:10pt;">
           <td colspan="8"></td>
           <td colspan="2" style="border:0.5pt solid #94a3b8; background:#f8fafc; font-weight:bold; padding:4px 8px;">Thuế giá trị gia tăng (VAT ${vatPercent}%):</td>
           <td style="border:0.5pt solid #94a3b8; background:#f8fafc; text-align:right; font-weight:bold; mso-number-format:'#,##0';" x:num x:fmla="${vatFmla}">${totals.vatAmount}</td>
@@ -6509,7 +6726,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const grandTotalRow = currentRow;
       const grandTotalFmla = `=K${subtotalRow}-K${discountRow}+K${vatRow}`;
       rowsHtml += `
-        <tr style="height:28pt; font-size:11.5pt; background:#0f172a; color:#ffffff; font-weight:bold;">
+        <tr data-a5-xlsx="grand" style="height:28pt; font-size:11.5pt; background:#0f172a; color:#ffffff; font-weight:bold;">
           <td colspan="8" style="background:#ffffff;"></td>
           <td colspan="2" style="border:1pt solid #0f172a; padding:4px 8px; text-transform:uppercase;">TỔNG CỘNG THANH TOÁN:</td>
           <td style="border:1pt solid #0f172a; text-align:right; color:#fbbf24; font-size:12pt; mso-number-format:'#,##0';" x:num x:fmla="${grandTotalFmla}">${totals.grandTotal}</td>
@@ -6523,7 +6740,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
       const termsHeading = window.workshopConfig.printTermsHeading || DEFAULT_WORKSHOP_CONFIG.printTermsHeading;
       rowsHtml += `
-        <tr style="height:20pt; background:#f8fafc;">
+        <tr data-a5-xlsx="termsHead" style="height:20pt; background:#f8fafc;">
           <td colspan="12" style="border:0.5pt solid #cbd5e1; font-weight:bold; font-size:9.5pt; padding:4px 8px; text-transform:uppercase;">${escapeAttr(termsHeading)}</td>
         </tr>
       `;
@@ -6531,7 +6748,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
       termsLines.forEach(line => {
         rowsHtml += `
-          <tr style="height:18pt; background:#f8fafc;">
+          <tr data-a5-xlsx="terms" style="height:18pt; background:#f8fafc;">
             <td colspan="12" style="border-left:0.5pt solid #cbd5e1; border-right:0.5pt solid #cbd5e1; font-size:9pt; padding:2px 8px; color:#334155;">${escapeAttr(line)}</td>
           </tr>
         `;
@@ -6543,16 +6760,16 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <td colspan="12" style="border-bottom:0.5pt solid #cbd5e1; border-left:0.5pt solid #cbd5e1; border-right:0.5pt solid #cbd5e1;"></td>
         </tr>
         <tr style="height:12pt;"><td colspan="12"></td></tr>
-        <tr style="height:20pt; font-weight:bold; font-size:10pt; text-align:center;">
+        <tr data-a5-xlsx="signature" style="height:20pt; font-weight:bold; font-size:10pt; text-align:center;">
           <td colspan="6">${escapeAttr(window.workshopConfig.printCustSignTitle || DEFAULT_WORKSHOP_CONFIG.printCustSignTitle)}</td>
           <td colspan="6">${escapeAttr(window.workshopConfig.printShopSignTitle || ('ĐẠI DIỆN ' + window.workshopConfig.name))}</td>
         </tr>
-        <tr style="height:16pt; font-style:italic; font-size:9pt; color:#64748b; text-align:center;">
+        <tr data-a5-xlsx="signatureHint" style="height:16pt; font-style:italic; font-size:9pt; color:#64748b; text-align:center;">
           <td colspan="6">${escapeAttr(window.workshopConfig.printCustSignSub !== undefined ? window.workshopConfig.printCustSignSub : DEFAULT_WORKSHOP_CONFIG.printCustSignSub)}</td>
           <td colspan="6">${escapeAttr(window.workshopConfig.printShopSignSub !== undefined ? window.workshopConfig.printShopSignSub : DEFAULT_WORKSHOP_CONFIG.printShopSignSub)}</td>
         </tr>
         <tr style="height:48pt;"><td colspan="12"></td></tr>
-        <tr style="height:20pt; font-weight:bold; font-size:10pt; text-align:center;">
+        <tr data-a5-xlsx="signature" style="height:20pt; font-weight:bold; font-size:10pt; text-align:center;">
           <td colspan="6">${escapeAttr(c.name || '')}</td>
           <td colspan="6">${escapeAttr(c.quoterName || window.workshopConfig.defaultQuoter || '')}</td>
         </tr>
@@ -6624,40 +6841,106 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
       const pkg='http://schemas.openxmlformats.org/package/2006/relationships';
       const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-      const merges=[];
-      const lines=Array.from(table.rows,(row,i)=>{
-        const num=i+1;
-        let col=1;
-        const cells=Array.from(row.cells,cell=>{
-          const a=xlsxCol(col)+num;
-          if(cell.colSpan>1)merges.push(a+':'+xlsxCol(col+cell.colSpan-1)+num);
-          const j=col;
-          col+=cell.colSpan;
-          const raw=j===12 && cell.colSpan===1 && row.cells.length===12 && cell.tagName==='TD' ? (cell.textContent||'') : (cell.textContent||'').trim();
-          const f=cell.getAttribute('x:fmla');
-          const attr=cell.getAttribute('x:num');
-          const numeric=attr===null ? NaN : Number(attr||raw);
-          // Formulas come only from code-generated attributes; user text is always typed as a string.
-          if(attr!==null && raw!=='' && Number.isFinite(numeric)) {
-            const style=[9,10,11].includes(j)?' s="3"':'';
-            return `<c r="${a}"${style}>${f ? '<f>'+xlsxXml(f.replace(/^=/,''))+'</f>' : ''}<v>${numeric}</v></c>`;
+      // Giữ địa chỉ J để các công thức cũ tính đúng. Chỉ hiện J khi thật sự có tiền phụ kiện riêng.
+      const hasSeparateAccessory=Boolean(table.querySelector('[data-a5-accessory="separate"]'));
+      const widths=hasSeparateAccessory?[6,23,30,7,7,7,8,9,13,13,14,20]:[6,26,36,7,7,7,8,9,13,0,14,24],merges=[];
+      const rows=Array.from(table.rows);
+      const headerRow=rows.findIndex(r=>r.dataset.a5Xlsx==='header')+1;
+      const fonts=[
+        {sz:11,c:'202833'},{sz:11,c:'FFFFFF',bold:true},{sz:14,c:'1D2938',bold:true},
+        {sz:10,c:'4D5969'},{sz:18,c:'142138',bold:true},{sz:10,c:'4D5969',italic:true},
+        {sz:11,c:'24364B',bold:true},{sz:11,c:'F8D17B',bold:true},{sz:11,c:'992C3F',bold:true},
+        {sz:11,c:'8A500E',bold:true},{sz:12,c:'FFFFFF',bold:true}
+      ];
+      const palette=['FFFFFF','1F3048','EEF2F7','F7F9FC','F7EEE1','FCEFF0','EAF0F5'];
+      // [font, fill, border, alignment, numeric format, indentation]
+      const types={
+        base:[0,0,0,'left',0,0], company:[2,0,0,'left',0,0], shop:[9,0,0,'left',0,0],
+        meta:[3,0,0,'left',0,0], rightMeta:[3,0,0,'right',0,0], title:[4,0,0,'center',0,0],
+        subtitle:[5,0,0,'center',0,0], customer:[0,2,1,'left',0,1], header:[1,1,2,'center',0,0],
+        group:[6,4,1,'left',0,1], groupMoney:[6,4,1,'right',164,0],
+        rowText:[0,0,1,'left',0,1], rowTextAlt:[0,3,1,'left',0,1],
+        rowName:[6,0,1,'left',0,1], rowNameAlt:[6,3,1,'left',0,1],
+        rowCenter:[0,0,1,'center',165,0], rowCenterAlt:[0,3,1,'center',165,0],
+        rowMoney:[0,0,1,'right',164,0], rowMoneyAlt:[0,3,1,'right',164,0],
+        rowTotal:[6,0,1,'right',164,0], rowTotalAlt:[6,3,1,'right',164,0],
+        sum:[6,2,1,'left',0,1], sumMoney:[6,2,1,'right',164,0],
+        reduction:[8,5,1,'left',0,1], reductionMoney:[8,5,1,'right',164,0],
+        grand:[10,1,2,'left',0,1], grandMoney:[7,1,2,'right',164,0],
+        termsHead:[6,6,1,'left',0,1], terms:[3,3,0,'left',0,1],
+        signature:[6,0,0,'center',0,0], signatureHint:[5,0,0,'center',0,0]
+      };
+      const styleId=Object.fromEntries(Object.keys(types).map((k,i)=>[k,i]));
+      function chooseStyle(role,col,alt){
+        if(role==='company')return col===1?'company':'rightMeta';
+        if(role==='shop')return col===1?'shop':'rightMeta';
+        if(role==='contact')return col===1?'meta':'rightMeta';
+        if(role==='group')return col===11?'groupMoney':'group';
+        if(['sum','reduction','grand'].includes(role))return col===1?'base':col===11?(role==='sum'?'sumMoney':role==='reduction'?'reductionMoney':'grandMoney'):role;
+        if(role==='item'){
+          const t=col===2?'rowName':[1,4,5,6,7,8].includes(col)?'rowCenter':col===11?'rowTotal':[9,10].includes(col)?'rowMoney':'rowText';
+          return alt?t+'Alt':t;
+        }
+        return Object.hasOwn(styleId,role)?role:'base';
+      }
+      const measure=document.createElement('canvas').getContext('2d');
+      function wrappedLines(value,width,font){
+        if(measure)measure.font=String(font.bold?'700':'400')+' '+(font.sz*4/3)+'px Arial';
+        const measureWord=word=>measure?measure.measureText(word).width:word.length*font.sz*0.70;
+        const space=measureWord(' ');
+        return value.split(/\r?\n/).reduce((count,part)=>{
+          let lines=1,used=0;
+          for(const word of part.split(/\s+/)){
+            const size=measureWord(word);
+            if(size>width){
+              if(used)lines++;
+              lines+=Math.max(0,Math.ceil(size/width)-1);
+              used=size%width||Math.min(size,width);
+            }else if(used&&used+space+size>width){lines++;used=size;}
+            else used+=size+(used?space:0);
           }
-          if(!raw && cell.colSpan===1) return '';
-          const shade=cell.tagName==='TH'?' s="1"':cell.colSpan>1?' s="2"':'';
-          return `<c r="${a}" t="inlineStr"${shade}><is><t xml:space="preserve">${xlsxXml(raw)}</t></is></c>`;
+          return count+lines;
+        },0);
+      }
+      const rowFloor={company:23,shop:19,contact:21,title:33,subtitle:20,customer:25,header:35,group:23,item:20,sum:23,reduction:23,grand:28,termsHead:22,terms:19,signature:23,signatureHint:19};
+      let itemOrder=0;
+      const lines=rows.map((row,i)=>{
+        const num=i+1,role=row.dataset.a5Xlsx||'base';
+        const alt=role==='item'&&itemOrder++%2===1;
+        let col=1,rowHeight=rowFloor[role]||Number.parseFloat(row.style.height)||15;
+        const cells=Array.from(row.cells,cell=>{
+          const j=col,span=cell.colSpan,a=xlsxCol(j)+num;
+          col+=span;
+          if(span>1)merges.push(a+':'+xlsxCol(col-1)+num);
+          const raw=role==='item'&&j===12?(cell.textContent||''):(cell.textContent||'').trim();
+          const f=cell.getAttribute('x:fmla'),value=cell.getAttribute('x:num');
+          const sty=chooseStyle(role,j,alt),st=styleId[sty],formatting=types[sty],font=fonts[formatting[0]];
+          const numeric=value===null?NaN:Number(value||raw);
+          if(raw&&!Number.isFinite(numeric)&&(hasSeparateAccessory||j!==10)){
+            const capacity=Math.max(24,widths.slice(j-1,j-1+span).reduce((a,b)=>a+(b?b*7+5:0),0)-formatting[5]*12-11);
+            rowHeight=Math.max(rowHeight,Math.min(wrappedLines(raw,capacity,font)*font.sz*1.2+6,405));
+          }
+          const contents=value!==null&&raw!==''&&Number.isFinite(numeric)
+              ? `<c r="${a}" s="${st}">${f?'<f>'+xlsxXml(f.replace(/^=/,''))+'</f>':''}<v>${numeric}</v></c>`
+              : raw?`<c r="${a}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xlsxXml(raw)}</t></is></c>`:`<c r="${a}" s="${st}"/>`;
+          return contents+(span>1&&st>0?Array.from({length:span-1},(_,i)=>`<c r="${xlsxCol(j+i+1)}${num}" s="${st}"/>`).join(''):'');
         }).join('');
-        const ht=row.querySelector('th')?' ht="32" customHeight="1"':'';
-        return `<row r="${num}"${ht}>${cells}</row>`;
+        return `<row r="${num}" ht="${Math.round(rowHeight*10)/10}" customHeight="1">${cells}</row>`;
       }).join('');
-      const widths=[8,34,55,11,11,11,10,14,22,24,20,28];
-      const worksheet=head+`<worksheet xmlns="${ns}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${lines}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" header="0.15" footer="0.15"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
-      const styles=head+`<styleSheet xmlns="${ns}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17233A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+      const freeze=headerRow?`<pane ySplit="${headerRow}" topLeftCell="A${headerRow+1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${headerRow+1}" sqref="A${headerRow+1}"/>`:'';
+      const sheet=head+`<worksheet xmlns="${ns}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:L${rows.length}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0">${freeze}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"${!hasSeparateAccessory&&i===9?' hidden="1"':''}/>`).join('')}</cols><sheetData>${lines}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(r=>`<mergeCell ref="${r}"/>`).join('')}</mergeCells>`:''}<printOptions horizontalCentered="1"/><pageMargins left="0.27" right="0.27" top="0.34" bottom="0.42" header="0.12" footer="0.17"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>${xlsxXml('&LA5+A · Báo giá&RTrang &P / &N')}</oddFooter></headerFooter></worksheet>`;
+      const fontXml=fonts.map(x=>`<font>${x.bold?'<b/>':''}${x.italic?'<i/>':''}<sz val="${x.sz}"/><color rgb="FF${x.c}"/><name val="Arial"/><family val="2"/></font>`).join('');
+      const fillXml=palette.slice(1).map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('');
+      const border=(c)=>`<border>${['left','right','top','bottom'].map(e=>`<${e} style="thin"><color rgb="FF${c}"/></${e}>`).join('')}<diagonal/></border>`;
+      const xfs=Object.values(types).map(([f,fill,b,align,num,indent])=>`<xf numFmtId="${num}" fontId="${f}" fillId="${fill?fill+1:0}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${align}" vertical="center" wrapText="1"${indent?' indent="1"':''}/></xf>`).join('');
+      const styles=head+`<styleSheet xmlns="${ns}"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0;[Red](#,##0);0"/><numFmt numFmtId="165" formatCode="0.###"/></numFmts><fonts count="${fonts.length}">${fontXml}</fonts><fills count="${palette.length+1}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fillXml}</fills><borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>${border('D3DAE4')}${border('425471')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${Object.keys(types).length}">${xfs}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+      const definedNames=`<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">'Bao gia A5A'!$A$1:$L$${rows.length}</definedName>${headerRow?`<definedName name="_xlnm.Print_Titles" localSheetId="0">'Bao gia A5A'!$${headerRow}:$${headerRow}</definedName>`:''}</definedNames>`;
       return xlsxZip([
         ['[Content_Types].xml',head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
         ['_rels/.rels',head+`<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-        ['xl/workbook.xml',head+`<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets><sheet name="Bao gia A5A" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+        ['xl/workbook.xml',head+`<workbook xmlns="${ns}" xmlns:r="${rel}"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Bao gia A5A" sheetId="1" r:id="rId1"/></sheets>${definedNames}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
         ['xl/_rels/workbook.xml.rels',head+`<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
-        ['xl/worksheets/sheet1.xml',worksheet],['xl/styles.xml',styles]
+        ['xl/worksheets/sheet1.xml',sheet],['xl/styles.xml',styles]
       ]);
     }
 
@@ -6725,6 +7008,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       startupInitializedOnce=true;
       try {
         loadAllState();
+        readSharedSettingsJoin();
         updateCloudSyncBadge('local','Tự sao lưu Drive khi lưu phiếu');
         renderWorkshopHeaderInfo();
         syncCustomerInputsFromState();
